@@ -36,6 +36,9 @@ int main() {
 	ignoredLiteral := "jkl";
 	EXPECT(ometa::isIgnore(ignoredLiteral.parse("jkl").value()));
 
+	ignoreValue := ~abc;
+	EXPECT(ometa::isIgnore(ignoreValue.parse("abc").value()));
+
 	range := {'a'}..{'m'};
 	EXPECT(range.parse("m"));
 	EXPECT(not range.parse("n"));
@@ -213,7 +216,7 @@ int main() {
 	MyContext myContext;
 	identifier := <{'a'}..{'z'}>;
 	number := <{'0'}..{'9'}> => {@digits = *@digits + 1; return $0;};
-	assignment := identifier:i "=" number:n => {@variables.insert({$i, $n});} ~";";
+	assignment := identifier:i "=" number:n => {@variables.insert({$i, $n}); return ometa::ignore;} ";";
 	commentMarker := "X;"; // mark comments at the end of the statement to illustrate backtracking
 	comment := (!commentMarker .)* commentMarker => {ometa::ignore};
 	statement := assignment | comment;

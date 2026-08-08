@@ -14,7 +14,6 @@ I'm gonna write down my trains of thought here so once this project is super fam
 
 Next steps would be to rewrite all the examples using all the new features (mainly bindings and context) and also implement some famous parsers, mainly json, json5, lua5.3, g++ or clang ast output, write a minimal C++ formatter.
 
-* the return and semicolon distinction in semantic values sucks
 * global log threshold state is not thread-safe; should maybe become part of context; context should maybe have a standard part and a custom part inheriting from it
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
@@ -30,17 +29,13 @@ Next steps would be to rewrite all the examples using all the new features (main
 * memoize (aka packrat parsing); however, need to be aware that context can change parsing result
 * parse and summarize clang error output
 * make repetition count templated so we can log oneOrMore, zeroOrMore and optional or maybe make optional separate
+* Maybe we can allow this for side effect notation: `{sideEffects(); ~}` but users can also `#define SIDEF return ometa::ignore`
 
 ```
 binding := abc:t0 ("+" abc)*:ts;
 binding_ts_0_0 := binding -> {$ts[0]} -> {$0};
 ```
 bit ugly that we dont have a syntactically sugary way to use pick on something other than $
-
-```
-{@column.set(@column.get()+1); return $0;};
-```
-sucks that we have to return something here; just `{@column.set(@column.get()+1)}` will be interpreted as needing to be returned
 
 we cant have manual line and column management...
 
@@ -277,6 +272,36 @@ which then calls operator>=(parser, {...}) which returns a parametricAction
 ```
 
 So this unwraps, parametrizes the action and rewraps. Problem is that before I had operator>= for actions (-> in ometa) and operator> for both sequences and predicates (whitespace in ometa). However, we dont want unwrapping and rewrapping with sequences, only for parametrization of actions and predicates, but the wrapper operator> doesn't know and just operates on all of them. So predicates now also get >= (-> in ometa) for parametrization. This also means that we can have predicates in sequences that operate on empty input. It also means we only have to deal with one operator for unwrapping and the whole situation is more consistent. Today is a good day.
+
+I had this problem:
+* the return and semicolon distinction in semantic values sucks
+
+What I meant here is that this was the philosophy:
+An action could return a value or it could purely be for side effects. If it didn't return anything, it would automatically return ometa::ignore. Also, if no `return` and no `;` were found in the body, those would be inserted to allow shorthand notation. This caused a problem:
+
+```d
+{generateMyValue()}
+// This generates a value, it is also shorthand notation and will be converted to this:
+{return generateMyValue();}
+
+{generateMyValue();}
+// The user added a ; out of C++ muscle memory, the whole thing is hence no longer shorthand notation, no return is added and ignore will be returned instead, a silent fail because of an accidental ;
+```
+
+In order to solve this, I decreed that every action must return something. Actions that only have side effects must explicitly `return ometa::ignore;`. This will cause a compiler error in the second example instead of failing silently. Side-effects-only actions should also be very rare, so the extra boilerplate should not annoy too much. It's also good to make them so explicit.
+
+It would be nicer if the distinction whether something is shorthand or not could be made from whether the body is a single C++ expression or a statement. However, expressions can be super complicated and making that distinction in a parser that does not really understand C++ is too much. Just looking for `return` and `;` seemed like a nice practical solution, even if it's not very elegant. If an expression is an expression but such a concoction that it contains `return` or `;` (maybe in a lambda), it's also not really short. Also, the consequences are not dire:
+
+```d
+{[](){return 123;}()}
+// a valid C++ expression but fails the shorthand heuristic -> no return ... ; added -> won't compile -> user has to add return ... ; manually, big whoop.
+```
+
+Maybe we can allow this for side effect notation:
+```d
+{sideEffects(); ~}
+```
+But users can also `#define RETIGN return ometa::ignore` or something.
 
 ## Snippets
 

@@ -38,19 +38,13 @@ auto action(T child, UnboundAction<A, FDiscarded> act) {
 
 			auto result = child.parseOn(src, ctx);
 
-			constexpr bool actionHasReturn = !std::is_same_v<
-				decltype(act.fn(result->value, ctx)), void>;
+			static_assert(!std::is_same_v<decltype(act.fn(result->value, ctx)), void>,
+				"An action must return a value (which can be ometa::ignore).");
 
-			if constexpr(actionHasReturn){
-				return result.has_value() ?
-					makeMaybeMatch(act.fn(result->value, ctx), result->next)
-					: fail;
-			}
-			else{
-				return result.has_value() ?
-					(act.fn(result->value, ctx), makeMaybeMatch(ignore, result->next))
-					: fail;
-			}
+			return result.has_value() ?
+				makeMaybeMatch(act.fn(result->value, ctx), result->next)
+				: fail;
+
 		};
 
 	if constexpr(bind == Binding::bound){

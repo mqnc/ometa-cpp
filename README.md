@@ -69,6 +69,7 @@ myEpsilon := ();
 // generating semantic values:
 myValue := {std::string("awa")};
 myComplicatedValue := {if(true){return 1;} else{return 0;}};
+mySideEffectsOnly := {sideEffect(); return ometa::ignore;};
 myParametricValue := A B C => {$0 + $1 + $2}
 
 // semantic predicates:
@@ -114,8 +115,8 @@ myRule := a | 0 logThisRuleOnlyHere | c
 auto myTopSemanticValue = myStartRule.parse(myInput, myContext);
 ```
 
-* things in `{curly braces}` are written in C++ (with some extensions like `$` for `value`);
-* `{curly braces}` code can either be a single statement or a complete function body; the parser assumes the former if there is no `return` and no `;` inside (so lambdae cannot appear in the single statement notation).
+* things in `{curly braces}` are written in C++ (with some extensions like `$` for `value` and `@` for `context`);
+* code in `{curly braces}` for actions and predicates has a shorthand notation: Iff no `return` AND no `;` is found anywhere in the body (outside of comments and literals), those will be inserted at beginning and end.
 * all alternatives in a prioritized choice must return the same type
 * see `ometa.ometa` for details, it describes itself
 
