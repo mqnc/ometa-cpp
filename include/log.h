@@ -36,14 +36,14 @@ void log(
 	if (name.size() > 0 && name[0] == '('){std::cout << blue << name;}
 	else{std::cout << magenta << name;}
 	switch (event) {
-		case LogEvent::enter: std::cout << yellow << "[?] "; break;
+		case LogEvent::enter: std::cout << yellow << "[?] ›"; break;
 		case LogEvent::accept: std::cout << green << "[√] »"; break;
-		case LogEvent::reject: std::cout << red << "[X] "; break;
+		case LogEvent::reject: std::cout << red << "[X] ›"; break;
 	}
 	std::cout << reset;
 
-	auto printFirstChar = [next](const auto& src) {
-		if (src.begin() == next.begin()) {
+	auto printFirstChar = [&event, &next](const auto& src) {
+		if (event == LogEvent::accept && src.begin() == next.begin()) {
 			std::cout << green << "«" << reset;
 		}
 		if (src.begin() != src.end()) {
@@ -69,21 +69,12 @@ void log(
 		}
 	};
 
-	// const size_t s = src.size();
-	// if (s <= 30) {
 	size_t i = 0;
 	while (printFirstChar(src) && i < 30) {
 		src.next();
 		i++;
 	}
-	// }
-	// else {
-	// 	for (size_t i = 0; i < 15; i++) {
-	// 		printFirstChar(src);
-	// 		src.next();
-	// 	}
 
-	// }
 	std::cout << "\n";
 
 	if (event == LogEvent::enter) { logIndent++; }

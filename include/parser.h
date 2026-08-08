@@ -76,8 +76,8 @@ public:
 			auto result = parseFn(src, ctx);
 
 			if (doLog){
-				auto evt = result ? LogEvent::accept : LogEvent::reject;
-				log(Tag::name(), evt, src, result->next);
+				if(result){ log(Tag::name(), LogEvent::accept, src, result->next); }
+				else{ log(Tag::name(), LogEvent::reject, src); }
 			}
 		
 			if (!result) {
@@ -94,8 +94,8 @@ public:
 			auto result = parseFn(src, ctx);
 
 			if (doLog){
-				auto evt = result ? LogEvent::accept : LogEvent::reject;
-				log(Tag::name(), evt, src, result->next);
+				if(result){ log(Tag::name(), LogEvent::accept, src, result->next); }
+				else{ log(Tag::name(), LogEvent::reject, src); }
 			}
 
 			return result;
