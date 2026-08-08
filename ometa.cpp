@@ -45,8 +45,9 @@ int main(int argc, char* argv[]) {
 
 	DECL_DEBUG_TAG(RULE_cppChar, "cppChar", true); const auto cppChar = ometa::rule<RULE_cppChar>("\\"_lit_ > ometa::any()| ometa::any());
 	DECL_DEBUG_TAG(RULE_cppLiteral, "cppLiteral", true); const auto cppLiteral = ometa::rule<RULE_cppLiteral>(ometa::capture("'"_lit_ > *(!"'"_lit_ > cppChar) > "'"_lit_| "\""_lit_ > *(!"\""_lit_ > cppChar) > "\""_lit_));
-	
-	DECL_DEBUG_TAG(RULE_viewTreeLiteral, "viewTreeLiteral", true); const auto viewTreeLiteral = ometa::rule<RULE_viewTreeLiteral>("`"_lit_ > ometa::action([](auto value, auto& context){return "\""_tree_;}) > ometa::capture(*(!"`"_lit_ > cppChar)) > "`"_lit_ > ometa::action([](auto value, auto& context){return "\"_tree_"_tree_;}) >= ometa::concat);
+
+	DECL_DEBUG_TAG(RULE_viewTreeChar, "viewTreeChar", true); const auto viewTreeChar = ometa::rule<RULE_viewTreeChar>("\""_lit_ > ometa::action([](auto value, auto& context){return "\\\""_tree_;})| "\\`"_lit_ > ometa::action([](auto value, auto& context){return "`"_tree_;})| ometa::capture("\\"_lit_ > ometa::any())| !"`"_lit_ > ometa::capture(ometa::any()));
+	DECL_DEBUG_TAG(RULE_viewTreeLiteral, "viewTreeLiteral", true); const auto viewTreeLiteral = ometa::rule<RULE_viewTreeLiteral>("`"_lit_ > ometa::action([](auto value, auto& context){return "\""_tree_;}) > *viewTreeChar > "`"_lit_ > ometa::action([](auto value, auto& context){return "\"_tree_"_tree_;}) >= ometa::concat);
 
 	DECL_DEBUG_TAG(RULE_valueReference, "valueReference", true); const auto valueReference = ometa::rule<RULE_valueReference>("$"_lit_ >= ometa::action([](auto value, auto& context){return "value"_tree_;}));
 	DECL_DEBUG_TAG(RULE_indexedValueReference, "indexedValueReference", true); const auto indexedValueReference = ometa::rule<RULE_indexedValueReference>("$"_lit_ > ometa::capture(+ometa::range(('0'), ('9'))) >= ometa::action([](auto value, auto& context){return "ometa::pick<"_tree_ + value + ">(value)"_tree_;}));
@@ -76,13 +77,10 @@ int main(int argc, char* argv[]) {
 	DECL_DEBUG_TAG(RULE_ruleAssignment, "ruleAssignment", true); auto ruleAssignment = ometa::recursive<std::string_view, ViewTree>();
 	DECL_DEBUG_TAG(RULE_macroDefinition, "macroDefinition", true); auto macroDefinition = ometa::recursive<std::string_view, ViewTree>();
 
-	cppCode.define(ometa::rule<RULE_cppCode>(*(ruleForwardDecl| ruleDefinition| ruleAssignment| macroDefinition| contextReference| identifier| viewTreeLiteral| cppLiteral| cppCodeWithParens| cppCodeWithBrackets| cppCodeWithBraces| indexedValueReference| taggedValueReference| valueReference| !")"_lit_ > !"]"_lit_ > !"}"_lit_ > ometa::capture(ometa::any())) >= ometa::concat));
+	cppCode.define(ometa::rule<RULE_cppCode>(*(ruleForwardDecl| ruleDefinition| ruleAssignment| macroDefinition| contextReference| identifier| viewTreeLiteral| cppLiteral| cppCodeWithParens| cppCodeWithBrackets| cppCodeWithBraces| indexedValueReference| taggedValueReference| valueReference| ometa::capture(comment)| !")"_lit_ > !"]"_lit_ > !"}"_lit_ > ometa::capture(ometa::any())) >= ometa::concat));
 
 	DECL_DEBUG_TAG(RULE_any, "any", true); const auto any = ometa::rule<RULE_any>("."_lit_ >= ometa::action([](auto value, auto& context){return "ometa::any()"_tree_;}));
 	DECL_DEBUG_TAG(RULE_epsilon, "epsilon", true); const auto epsilon = ometa::rule<RULE_epsilon>("("_lit_ > _ > ")"_lit_ >= ometa::action([](auto value, auto& context){return "ometa::epsilon()"_tree_;}));
-
-	DECL_DEBUG_TAG(RULE_literalCharacter, "literalCharacter", true); const auto literalCharacter = ometa::rule<RULE_literalCharacter>(ometa::capture("\\"_lit_ > ("n"_lit_| "r"_lit_| "t"_lit_| "'"_lit_| "\""_lit_| "\\"_lit_))| "\""_lit_ >= ometa::action([](auto value, auto& context){return "\\\""_tree_;})
-		| ometa::capture(!"\\"_lit_ > ometa::any()));
 
 	DECL_DEBUG_TAG(RULE_literal, "literal", true); const auto literal = ometa::rule<RULE_literal>(cppLiteral > ometa::action([](auto value, auto& context){return "_lit_"_tree_;}) >= ometa::concat);
 

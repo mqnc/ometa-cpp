@@ -49,8 +49,13 @@ int main(int argc, char* argv[]) {
 		"'" (!"'" cppChar)* "'"
 		| "\"" (!"\"" cppChar)* "\""
 	>;
-	
-	viewTreeLiteral := "`" {`\"`}<(!"`" cppChar)*> "`" {`\"_tree_`} => ometa::concat;
+
+	viewTreeChar :=
+		"\"" {"\\\""_tree_} // " -> \" ( " must be escaped in c++)
+		| "\\`" {"`"_tree_} // \` -> ` ( ` must be escaped in view tree literal but cannot in c++)
+		| <"\\" .> // any other \X is kept verbatim
+		| !"`" <.>;
+	viewTreeLiteral := "`" {`\"`} viewTreeChar* "`" {`\"_tree_`} => ometa::concat;
 
 	valueReference := "$" => {`value`};
 	indexedValueReference := "$" <{'0'}..{'9'}+> => {`ometa::pick<` + $ + `>(value)`};
@@ -106,16 +111,12 @@ int main(int argc, char* argv[]) {
 		| indexedValueReference
 		| taggedValueReference
 		| valueReference
+		| <comment>
 		| !")" !"]" !"}" <.>
 	)* => ometa::concat;
 
 	any := "." => {`ometa::any()`};
 	epsilon := "(" _ ")" => {`ometa::epsilon()`};
-
-	literalCharacter :=
-		<"\\" ("n" | "r" | "t" | "'" | "\"" | "\\")>
-		| "\"" => {`\\\"`}
-		| <!"\\" .>;
 
 	literal := cppLiteral {`_lit_`} => ometa::concat;
 
