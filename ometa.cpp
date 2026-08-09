@@ -134,10 +134,11 @@ int main(int argc, char* argv[]) {
 
 	expression.define(ometa::rule<RULE_expression>(choice));
 
-	ruleForwardDecl.define(ometa::rule<RULE_ruleForwardDecl>("%"_lit_ > _ > identifier > _ > ":"_lit_ > _ > cppExpressionBetweenBraces > _ > "->"_lit_ > _ > cppExpressionBetweenBraces > _ > ";"_lit_ >= ometa::action([](auto value, auto& context){return 
-			"DECL_DEBUG_TAG(RULE_"_tree_ + ometa::pick<0>(value) + ", \""_tree_ + ometa::pick<0>(value) + "\", true); auto "_tree_ + ometa::pick<0>(value) + " = ometa::recursive<"_tree_
-				+ ometa::pick<1>(value) + ", "_tree_ + ometa::pick<2>(value) + ">();"_tree_
-		;})));
+	ruleForwardDecl.define(ometa::rule<RULE_ruleForwardDecl>("%"_lit_ > _ > identifier > _ > ":"_lit_ > _ > cppExpressionBetweenBraces > _ > -("@"_lit_ > _ > cppExpressionBetweenBraces > _) > "->"_lit_ > _ > cppExpressionBetweenBraces > _ > ";"_lit_ >= ometa::action([](auto value, auto& context){
+			auto insertCtxType = ometa::pick<2>(value).size() == 1 ? ", "_tree_ + ometa::pick<2>(value)[0] : ""_tree_;
+			return "DECL_DEBUG_TAG(RULE_"_tree_ + ometa::pick<0>(value) + ", \""_tree_ + ometa::pick<0>(value) + "\", true); auto "_tree_ + ometa::pick<0>(value) + " = ometa::recursive<"_tree_
+				+ ometa::pick<1>(value) + ", "_tree_ + ometa::pick<3>(value) + insertCtxType + ">();"_tree_;
+		})));
 
 	ruleDefinition.define(ometa::rule<RULE_ruleDefinition>(-(debugMark > _) > identifier > _ > ":="_lit_ > _ > expression > _ > ";"_lit_ >= ometa::action([](auto value, auto& context){
 			auto assignee = "DECL_DEBUG_TAG(RULE_"_tree_ + ometa::pick<1>(value) + ", \""_tree_ + ometa::pick<1>(value) + "\", true); const auto "_tree_ + ometa::pick<1>(value);

@@ -85,6 +85,7 @@ myCapture := <A B C>;
 %myExpression : {std::string} -> {int}; // forward declaration
 bracedExpression := "(" myExpression ")"; // reference
 %myExpression := primary | bracedExpression; // definition
+%myExpressionWithContext : {std::string} @ {MyContext} -> {int}; // with context
 
 // bindings:
 myBinding := firstThing:x secondThing:y => {$x + $y};

@@ -18,10 +18,8 @@ Next steps would be to rewrite all the examples using all the new features (main
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
 * dislike: postfixed := primary _ tag? _ repetition? _ tag?
-* cant declare context type for recursive parsers yet
 * preserve whitespaces
 * prettify debug log
-* handle context
 * error handling
 * UTF8
 * maybe propagate an ignore_value flag (or maybe not, we might want the side effects)

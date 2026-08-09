@@ -186,6 +186,15 @@ int main() {
 	EXPECT(recursion.parse("(abc)") == "(abc)");
 	EXPECT(recursion.parse("((abc))") == "((abc))");
 
+	struct CtxInt{int v=0;};
+	CtxInt ctx;
+	%recursionWithContext : {std::string_view} @ {CtxInt} -> {ometa::ViewTree<std::string_view>};
+	%recursionWithContext := abc | <"(" recursionWithContext ")"> => {@v = @v+1; return $0;};
+	EXPECT(recursionWithContext.parse("abc", ctx) == "abc");
+	EXPECT(recursionWithContext.parse("(abc)", ctx) == "(abc)");
+	EXPECT(recursionWithContext.parse("((abc))", ctx) == "((abc))");
+	EXPECT(ctx.v == 3);
+
 	macro[x, y, z] := z y x => ometa::concat;
 	parametrizedMacro := macro[abc, def, ghi];
 	EXPECT(parametrizedMacro.parse("ghidefabc") == "ghidefabc");
