@@ -16,14 +16,16 @@ int main(int argc, char* argv[]) {
 	char* inputPath;
 	char* outputPath;
 
+	ometa::DefaultContext context;
+
 	if(argc == 3 || argc == 4){
 		inputPath = argv[1];
 		outputPath = argv[2];
 		if(argc == 4){
 			std::string v = argv[3];
-			if(v=="-v"){ometa::globalDebugLevel = 1;}
-			else if(v=="-vv"){ometa::globalDebugLevel = 2;}
-			else if(v=="-vvv"){ometa::globalDebugLevel = 3;}
+			if(v=="-v"){context.logLevel = 1;}
+			else if(v=="-vv"){context.logLevel = 2;}
+			else if(v=="-vvv"){context.logLevel = 3;}
 			else{
 				std::cout << "unknown verbosity setting: " << v << "; expected -v, -vv or -vvv\n";
 				return EXIT_FAILURE;
@@ -160,7 +162,7 @@ int main(int argc, char* argv[]) {
 
 	auto code = ometa::readFile(inputPath);
 
-	auto result = cppCode.parse(code);
+	auto result = cppCode.parse(code, context);
 	if (result) {
 		ometa::writeFile(outputPath, *result);
 	}

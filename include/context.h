@@ -6,6 +6,7 @@
 #include <utility>
 #include <type_traits>
 #include <tuple>
+#include <limits.h>
 #include "tag.h"
 #include "empty.h"
 
@@ -32,6 +33,17 @@ void restore(const decltype(OMETA_MAP_BACKUP_METHOD(__VA_ARGS__))& backup) { \
 }
 
 namespace ometa {
+
+struct DefaultContext{
+	int logLevel = 0;
+	int nextLogThreshold = INT_MAX;
+	int ruleLogThreshold = 2;
+	int parserLogThreshold = 3;
+};
+
+template <typename T>
+concept DerivedFromDefaultContext =
+	std::derived_from<std::remove_cvref_t<T>, DefaultContext>;
 
 // wrapper so the assignment operator can distinguish between assign and restore
 template <typename T>

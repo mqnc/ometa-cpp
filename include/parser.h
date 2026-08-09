@@ -4,12 +4,12 @@
 #include <string>
 #include <functional>
 #include <iostream>
-#include <limits.h>
 
 #include "empty.h"
 #include "view.h"
 #include "match.h"
 #include "tag.h"
+#include "context.h"
 
 #include "log.h"
 
@@ -35,12 +35,6 @@ constexpr bool has_backup_method() {
 	};
 }
 
-inline int globalDebugLevel = 0;
-
-inline int nextLogThreshold = INT_MAX;
-inline int ruleLogThreshold = 2;
-inline int parserLogThreshold = 3;
-
 template <typename Tag, typename F>
 class Parser {
 
@@ -59,12 +53,16 @@ public:
 	template <forward_range TSource>
 	auto parseOn(View<TSource> src, auto& ctx) const {
 
-		int minLogThreshold = std::min(nextLogThreshold, parserLogThreshold);
-		if (Tag::isRule()){
-			minLogThreshold = std::min(minLogThreshold, ruleLogThreshold);
+		bool doLog = false;
+
+		if constexpr (DerivedFromDefaultContext<decltype(ctx)>){
+			int minLogThreshold = std::min(ctx.nextLogThreshold, ctx.parserLogThreshold);
+			if (Tag::isRule()){
+				minLogThreshold = std::min(minLogThreshold, ctx.ruleLogThreshold);
+			}
+			doLog = ctx.logLevel >= minLogThreshold;
+			ctx.nextLogThreshold = INT_MAX;
 		}
-		bool doLog = globalDebugLevel >= minLogThreshold;
-		nextLogThreshold = INT_MAX;
 
 		if constexpr (has_backup_method<decltype(ctx)>()) {
 			auto backup = ctx.backup();
@@ -104,25 +102,13 @@ public:
 
 	// to be called from the outside to start the parsing process
 	auto parse(const auto& src) const {
-		return parse(src, empty);
+		DefaultContext ctx;
+		return parse(src, ctx);
 	}
 
 	template <typename TCtx>
 	auto parse(const auto& src, TCtx& ctx) const {
-		
-		int restoreRuleLogThreshold = ruleLogThreshold;
-		int restoreParserLogThreshold = parserLogThreshold;
-		
-		nextLogThreshold = INT_MAX;
-		ruleLogThreshold = 2;
-		parserLogThreshold = 3;
-
 		auto result = parseOn(View(src), ctx);
-
-		parserLogThreshold = restoreParserLogThreshold;
-		ruleLogThreshold = restoreRuleLogThreshold;
-		nextLogThreshold = INT_MAX;
-
 		return unwrap(result);
 	}
 };

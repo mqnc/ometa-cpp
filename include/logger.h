@@ -45,19 +45,25 @@ public:
 	};
 	
 	auto operator()(auto src, auto& ctx) const {
-		int restoreRuleLogThreshold = ruleLogThreshold;
-		int restoreParserLogThreshold = parserLogThreshold;
+		
+		if constexpr (DerivedFromDefaultContext<decltype(ctx)>){
+			int restoreRuleLogThreshold = ctx.ruleLogThreshold;
+			int restoreParserLogThreshold = ctx.parserLogThreshold;
 
-		if(setNextLogThreshold != -1){nextLogThreshold = setNextLogThreshold;}
-		if(setRuleLogThreshold != -1){ruleLogThreshold = setRuleLogThreshold;}
-		if(setParserLogThreshold != -1){parserLogThreshold = setParserLogThreshold;}
+			if(setNextLogThreshold != -1){ctx.nextLogThreshold = setNextLogThreshold;}
+			if(setRuleLogThreshold != -1){ctx.ruleLogThreshold = setRuleLogThreshold;}
+			if(setParserLogThreshold != -1){ctx.parserLogThreshold = setParserLogThreshold;}
 
-		auto result = child.parseOn(src, ctx);
+			auto result = child.parseOn(src, ctx);
 
-		parserLogThreshold = restoreParserLogThreshold;
-		ruleLogThreshold = restoreRuleLogThreshold;
-
-		return result;
+			ctx.parserLogThreshold = restoreParserLogThreshold;
+			ctx.ruleLogThreshold = restoreRuleLogThreshold;
+		
+			return result;
+		}
+		else{
+			return child.parseOn(src, ctx);
+		}
 	}
 };
 

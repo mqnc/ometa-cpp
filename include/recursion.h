@@ -3,6 +3,7 @@
 #include <memory>
 #include "parser.h"
 #include "empty.h"
+#include "context.h"
 
 namespace ometa{
 
@@ -17,7 +18,7 @@ public:
 	{}
 };
 
-template <typename TSource, typename TValue, typename TContext = Empty>
+template <typename TSource, typename TValue, typename TContext = DefaultContext>
 auto recursive(){
 
 	auto wrappedChild =
