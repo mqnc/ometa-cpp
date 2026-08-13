@@ -6,7 +6,7 @@ fi
 
 echo "building bridge parser to understand new syntax, written in old syntax with old includes..."
 time ./build.py -o build/bridge_parser \
-    --ometa-include update/include \
+    --ometa-include include \
     --cpp build/bridge_parser.ometa.cpp \
     update/bridge_parser.ometa
 
