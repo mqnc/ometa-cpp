@@ -13,9 +13,9 @@ enum Polarity { positive, negative };
 template <Polarity polarity, DerivedFromParser T>
 auto lookAhead(T child) {
 
-	auto parseFn = [child]<forward_range TSource>
+	auto parseFn = [child]<forward_range S>
 		(
-			View<TSource> src,
+			Source<S> src,
 			auto& ctx
 		) {
 			if constexpr (has_backup_method<decltype(ctx)>()) {

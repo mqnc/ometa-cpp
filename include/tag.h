@@ -7,6 +7,12 @@
 #include <utility>
 #include <string_view>
 
+#define DECL_DEBUG_TAG(TYPE_NAME, LOG_NAME, IS_RULE) \
+	struct TYPE_NAME { \
+		static constexpr std::string_view name() { return LOG_NAME; } \
+		static constexpr bool isRule() { return IS_RULE; } \
+	}
+
 namespace ometa {
 
 template <size_t N>

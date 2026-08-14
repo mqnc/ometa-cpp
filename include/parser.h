@@ -2,26 +2,16 @@
 
 #include <tuple>
 #include <string>
+#include <string_view>
 #include <functional>
 #include <iostream>
 
-#include "empty.h"
-#include "view.h"
+#include "source.h"
 #include "match.h"
 #include "tag.h"
 #include "context.h"
 
 #include "log.h"
-
-#ifndef DEBUG_PRINT_LEVEL
-#define DEBUG_PRINT_LEVEL 0
-#endif
-
-#define DECL_DEBUG_TAG(TYPE_NAME, LOG_NAME, IS_RULE) \
-	struct TYPE_NAME { \
-		static constexpr std::string_view name() { return LOG_NAME; } \
-		static constexpr bool isRule() { return IS_RULE; } \
-	}
 
 namespace ometa {
 
@@ -50,8 +40,8 @@ public:
 	Parser(F parseFn): parseFn {parseFn} {}
 
 	// to be called internally by parent parsers
-	template <forward_range TSource>
-	auto parseOn(View<TSource> src, auto& ctx) const {
+	template <forward_range S>
+	auto parseOn(Source<S> src, auto& ctx) const {
 
 		bool doLog = false;
 
@@ -68,14 +58,14 @@ public:
 			auto backup = ctx.backup();
 		
 			if (doLog){
-				log(Tag::name(), LogEvent::enter, src);
+				log(Tag::name(), LogEvent::enter, src, src);
 			}
 
 			auto result = parseFn(src, ctx);
 
 			if (doLog){
 				if(result){ log(Tag::name(), LogEvent::accept, src, result->next); }
-				else{ log(Tag::name(), LogEvent::reject, src); }
+				else{ log(Tag::name(), LogEvent::reject, src, src); }
 			}
 		
 			if (!result) {
@@ -86,14 +76,14 @@ public:
 		}
 		else{
 			if (doLog){
-				log(Tag::name(), LogEvent::enter, src);
+				log(Tag::name(), LogEvent::enter, src, src);
 			}
 
 			auto result = parseFn(src, ctx);
 
 			if (doLog){
 				if(result){ log(Tag::name(), LogEvent::accept, src, result->next); }
-				else{ log(Tag::name(), LogEvent::reject, src); }
+				else{ log(Tag::name(), LogEvent::reject, src, src); }
 			}
 
 			return result;
@@ -108,7 +98,7 @@ public:
 
 	template <typename TCtx>
 	auto parse(const auto& src, TCtx& ctx) const {
-		auto result = parseOn(View(src), ctx);
+		auto result = parseOn(Source(src), ctx);
 		return unwrap(result);
 	}
 };
@@ -124,9 +114,9 @@ concept DerivedFromParser = requires {typename T::parse_fn_type;}
 
 template <Tag tag, DerivedFromParser P>
 auto tagResult(P child){
-	auto parseFn = [child]<forward_range TSource>
+	auto parseFn = [child]<forward_range S>
 		(
-			View<TSource> src,
+			Source<S> src,
 			auto& ctx
 		) {
 			auto result = child.parseOn(src, ctx);

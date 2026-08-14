@@ -180,7 +180,7 @@ int main() {
 	binding_ts_0_0 := binding => {$ts[0]} => {$0};
 	EXPECT(binding_ts_0_0.parse("abc+abc+abc") == "+");
 
-	%recursion : {std::string_view} -> {ometa::ViewTree<std::string_view>};
+	%recursion : {std::string_view} -> {ometa::Rope<std::string_view>};
 	%recursion := abc | <"(" recursion ")">;
 	EXPECT(recursion.parse("abc") == "abc");
 	EXPECT(recursion.parse("(abc)") == "(abc)");
@@ -188,7 +188,7 @@ int main() {
 
 	struct CtxInt{int v=0;};
 	CtxInt ctx;
-	%recursionWithContext : {std::string_view} @ {CtxInt} -> {ometa::ViewTree<std::string_view>};
+	%recursionWithContext : {std::string_view} @ {CtxInt} -> {ometa::Rope<std::string_view>};
 	%recursionWithContext := abc | <"(" recursionWithContext ")"> => {@v = @v+1; return $0;};
 	EXPECT(recursionWithContext.parse("abc", ctx) == "abc");
 	EXPECT(recursionWithContext.parse("(abc)", ctx) == "(abc)");
@@ -200,10 +200,10 @@ int main() {
 	EXPECT(parametrizedMacro.parse("ghidefabc") == "ghidefabc");
 
 	std::string src = "0123456789abcdefghijklmnopqrstuvwxyz";
-	auto tree1 = ometa::ViewTree(ometa::View(std::string_view(src).substr(5, 5)));
-	auto tree2 = ometa::ViewTree(ometa::View(std::string_view(src).substr(20, 3)));
-	auto tree3 = ometa::ViewTree(ometa::View(std::string_view(src).substr(30, 1)));
-	auto tree4 = ometa::ViewTree(ometa::View(std::string_view(src).substr(0, 0)));
+	auto tree1 = ometa::Rope(std::string_view(src).substr(5, 5));
+	auto tree2 = ometa::Rope(std::string_view(src).substr(20, 3));
+	auto tree3 = ometa::Rope(std::string_view(src).substr(30, 1));
+	auto tree4 = ometa::Rope(std::string_view(src).substr(0, 0));
 	auto tree1234 = tree1 + tree2 + tree3 + tree4;
 	EXPECT(tree1234 == "56789klmu");
 
@@ -214,11 +214,11 @@ int main() {
 	auto expected_result = std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7};
 	EXPECT(lit_123_567.parse(intSrc) == expected_result);
 
-	using ViewTree = ometa::ViewTree<std::string_view>;
+	using Rope = ometa::Rope<std::string_view>;
 
 	struct MyContext{
 		ometa::ContextValue<int> digits{0};
-		ometa::ContextTable<ViewTree, ViewTree> variables;
+		ometa::ContextTable<Rope, Rope> variables;
 		OMETA_BACKTRACKING_FIELDS(digits, variables)
 	};
 

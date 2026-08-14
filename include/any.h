@@ -1,7 +1,7 @@
 #pragma once
 
 #include "parser.h"
-#include "viewtree.h"
+#include "rope.h"
 #include "ignore.h"
 
 namespace ometa {
@@ -10,14 +10,13 @@ DECL_DEBUG_TAG(ANY, "(any)", false);
 
 auto any() {
 
-	auto parseFn = []<forward_range TSource>
+	auto parseFn = []<forward_range S>
 		(
-			View<TSource> src,
+			Source<S> src,
 			auto& ctx
 		) {
 			(void) ctx;
-			auto it = src.begin();
-			return it != src.end()
+			return src.cursor != src.end
 				? makeMaybeMatch(ignore, src.next()) : fail;
 		};
 

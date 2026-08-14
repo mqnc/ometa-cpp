@@ -5,7 +5,7 @@
 #include <algorithm>
 
 #include "parser.h"
-#include "viewtree.h"
+#include "rope.h"
 #include "ignore.h"
 
 namespace ometa {
@@ -14,21 +14,23 @@ DECL_DEBUG_TAG(LITERAL, "(literal)", false);
 
 auto literal(auto compare) {
 
-	auto parseFn = [compare]<forward_range TSource>
+	auto parseFn = [compare]<forward_range S>
 		(
-			View<TSource> src,
+			Source<S> src,
 			auto& ctx
 		) {
 			(void) ctx;
 
-			auto equalUntil = std::ranges::mismatch(src, compare);
+			bool same = true;
+			for(auto c:compare){
+				if (src.cursor == src.end || c != *src.cursor){
+					same = false;
+					break;
+				}
+				src.advance();
+			}
 
-			return equalUntil.in2 == compare.end() ? 
-				makeMaybeMatch(
-					ignore,
-					View<TSource>(equalUntil.in1, src.end())
-				)
-				: fail;
+			return same ? makeMaybeMatch(ignore, src) : fail;
 		};
 
 	return parser<LITERAL>(parseFn);

@@ -17,10 +17,10 @@
 #include "context.h"
 #include "recursion.h"
 #include "helpers.h"
-#include "viewtree.h"
+#include "rope.h"
 #include "rule.h"
 #include "logger.h"
 #include "wrapper.h"
 
 using ometa::operator""_lit_;
-using ometa::operator""_tree_;
+using ometa::operator""_rope_;

@@ -9,7 +9,7 @@
 #include <string>
 #include <ctime>
 
-using ViewTree = ometa::ViewTree<std::string_view>;
+using Rope = ometa::Rope<std::string_view>;
 
 int main(int argc, char* argv[]) {
 
@@ -53,17 +53,17 @@ int main(int argc, char* argv[]) {
 	>;
 
 	viewTreeChar :=
-		"\"" {"\\\""_tree_} // " -> \" ( " must be escaped in c++)
-		| "\\`" {"`"_tree_} // \` -> ` ( ` must be escaped in view tree literal but cannot in c++)
+		"\"" {"\\\""_rope_} // " -> \" ( " must be escaped in c++)
+		| "\\`" {"`"_rope_} // \` -> ` ( ` must be escaped in view tree literal but cannot in c++)
 		| <"\\" .> // any other \X is kept verbatim
 		| !"`" <.>;
-	viewTreeLiteral := "`" {`\"`} viewTreeChar* "`" {`\"_tree_`} => ometa::concat;
+	viewTreeLiteral := "`" {`\"`} viewTreeChar* "`" {`\"_rope_`} => ometa::concat;
 
 	valueReference := "$" => {`value`};
 	indexedValueReference := "$" <{'0'}..{'9'}+> => {`ometa::pick<` + $ + `>(value)`};
 	taggedValueReference := "$" identifier => {`ometa::pick<\"` + $ + `\">(value)`};
 
-	%cppExpression : {std::string_view} -> {ViewTree};
+	%cppExpression : {std::string_view} -> {Rope};
 	cppExpressionWithParens := "(" cppExpression ")" => {`(` + $ + `)`};
 	cppExpressionWithBrackets := "[" cppExpression "]" => {`[` + $ + `]`};
 	cppExpressionBetweenBraces := "{" cppExpression "}";
@@ -86,17 +86,17 @@ int main(int argc, char* argv[]) {
 		| !")" !"]" !"}" !";" <.>
 	)* => ometa::concat;
 
-	%cppCode : {std::string_view} -> {ViewTree};
+	%cppCode : {std::string_view} -> {Rope};
 	cppCodeWithParens := "(" cppCode ")" => {`(` + $ + `)`};
 	cppCodeWithBrackets := "[" cppCode "]" => {`[` + $ + `]`};
 	cppCodeBetweenBraces := "{" cppCode "}";
 	cppCodeWithBraces := cppCodeBetweenBraces => {`{` + $ + `}`};
 	predicateCppCode := "{" _ "?" cppCode "}";
 
-	%ruleForwardDecl : {std::string_view} -> {ViewTree};
-	%ruleDefinition : {std::string_view} -> {ViewTree};
-	%ruleAssignment : {std::string_view} -> {ViewTree};
-	%macroDefinition : {std::string_view} -> {ViewTree};
+	%ruleForwardDecl : {std::string_view} -> {Rope};
+	%ruleDefinition : {std::string_view} -> {Rope};
+	%ruleAssignment : {std::string_view} -> {Rope};
+	%macroDefinition : {std::string_view} -> {Rope};
 
 	%cppCode := (
 		ruleForwardDecl
@@ -126,7 +126,7 @@ int main(int argc, char* argv[]) {
 		`ometa::range((` + $0 + `), (` + $1 + `))`
 	};
 
-	%expression : {std::string_view} -> {ViewTree};
+	%expression : {std::string_view} -> {Rope};
 	expressionWithParens := "(" _ expression _ ")" => {`(` + $ + `)`};
 	capture := "<" _ expression _ ">" => {`ometa::capture(` + $ + `)`};
 

@@ -1,6 +1,9 @@
 #pragma once
 
+#include <ostream>
+
 #include "parser.h"
+#include "tag.h"
 
 namespace ometa {
 
@@ -28,9 +31,9 @@ DECL_DEBUG_TAG(IGNORE, "(ignore)", false);
 template <DerivedFromParser T>
 auto ignoreValue(T child) {
 
-	auto parseFn = [child]<forward_range TSource>
+	auto parseFn = [child]<forward_range S>
 		(
-			View<TSource> src,
+			Source<S> src,
 			auto& ctx
 		) {
 

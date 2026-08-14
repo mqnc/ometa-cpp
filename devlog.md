@@ -14,6 +14,10 @@ I'm gonna write down my trains of thought here so once this project is super fam
 
 Next steps would be to rewrite all the examples using all the new features (mainly bindings and context) and also implement some famous parsers, mainly json, json5, lua5.3, g++ or clang ast output, write a minimal C++ formatter.
 
+* match.next -> match.after
+* TValue -> V
+* I think right now parsing only works on range<I, I> not on range<I, S!=I> 
+* not sure how sexy I find it that Source is mutable so it can iterate and has operator== because its halfly an iterator
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
 * dislike: postfixed := primary _ tag? _ repetition? _ tag?
@@ -27,6 +31,9 @@ Next steps would be to rewrite all the examples using all the new features (main
 * parse and summarize clang error output
 * make repetition count templated so we can log oneOrMore, zeroOrMore and optional or maybe make optional separate
 * Maybe we can allow this for side effect notation: `{sideEffects(); ~}` but users can also `#define SIDEF return ometa::ignore`
+* Handle duplicate tags in valuetree
+* https://chatgpt.com/share/6a798626-a13c-83eb-95bf-62a99c84f919
+* clean up includes
 
 ```
 binding := abc:t0 ("+" abc)*:ts;
@@ -697,3 +704,5 @@ recursion, actions and predicates also need to be able to deal with rule(log(sta
 ### Misc
 
 * the rewrapping of logging rules of predicates and actions is unacceptably ugly -> done, still rewrapping but no longer as ugly
+
+* use unique_ptr in Rope -> no, that would mean move semantics in operator+ and all kinds of footguns. Lets give the user the comfort of a shared_ptr.

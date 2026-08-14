@@ -3,7 +3,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
-#include "view.h"
+#include "source.h"
 
 namespace ometa {
 
@@ -20,12 +20,12 @@ enum class LogEvent {
 	enter, accept, reject
 };
 
-template <forward_range TSource>
+template <forward_range S>
 void log(
 	std::string_view name,
 	LogEvent event,
-	View<TSource> src,
-	View<TSource> next = {}
+	Source<S> src,
+	Source<S> next
 ) {
 	
 	if (event == LogEvent::accept || event == LogEvent::reject) {
@@ -43,12 +43,12 @@ void log(
 	std::cout << reset;
 
 	auto printFirstChar = [&event, &next](const auto& src) {
-		if (event == LogEvent::accept && src.begin() == next.begin()) {
+		if (event == LogEvent::accept && src.cursor == next.cursor) {
 			std::cout << green << "«" << reset;
 		}
-		if (src.begin() != src.end()) {
+		if (src.cursor != src.end) {
 			std::stringstream ss;
-			ss << src.front();
+			ss << *src.cursor;
 			if (ss.str() == " ") {
 				std::cout << blue << "·" << reset;
 			}
@@ -71,7 +71,7 @@ void log(
 
 	size_t i = 0;
 	while (printFirstChar(src) && i < 30) {
-		src.next();
+		src = src.next();
 		i++;
 	}
 
