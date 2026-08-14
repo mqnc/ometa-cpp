@@ -10,6 +10,49 @@ bool allPassed = true;
 		allPassed = false; \
 	}
 
+// only fulfills the minimum requirements of a forward_range
+class MinimalForwardRange {
+public:
+	std::string value;
+
+	class Iterator {
+		const char* p;
+		explicit Iterator(const char* p) : p(p) {}
+		friend class MinimalForwardRange;
+		friend class sentinel;
+
+	public:
+		Iterator() = default;
+		using value_type = char;
+		using difference_type = std::ptrdiff_t;
+
+		char operator*() const { return *p; }
+		Iterator& operator++() { ++p; return *this; }
+		Iterator operator++(int) { auto tmp = *this; ++*this; return tmp; }
+		friend bool operator==(Iterator a, Iterator b) { return a.p == b.p; }
+	};
+
+	class Sentinel {
+		const char* p;
+		explicit Sentinel(const char* p) : p(p) {}
+		friend class MinimalForwardRange;
+		friend class Iterator;
+
+	public:
+		Sentinel() = default;
+		friend bool operator==(Iterator it, Sentinel s) { return it.p == s.p; }
+	};
+
+	Iterator begin() const {
+		return Iterator{value.data()};
+	}
+
+	Sentinel end() const {
+		return Sentinel{value.data() + value.size()};
+	}
+};
+
+
 int main() {
 
 	any := .;
@@ -255,6 +298,9 @@ int main() {
 	%preDeclLogged0 : {std::string_view} -> {ometa::Ignore};
 	0 %preDeclLogged0 := "a";
 	preDeclLogged0.parse("a");
+
+	0 allOperators := <"a" "bc"*> | <() &"d" !"e" .> | <"fgh"+> | {ometa::Rope(MinimalForwardRange{"ijk"})};
+	allOperators.parse(MinimalForwardRange{"lmn"});
 
 	if(allPassed){
 		std::cout << "all passed!\n";

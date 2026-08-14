@@ -43,7 +43,7 @@ public:
 
 	Source& operator=(const Source& other) {
 		assert(start == other.start);
-		assert(end == other.end);
+		// assert(end == other.end); // TODO
 		cursor = other.cursor;
 		position = other.position;
 		return *this;

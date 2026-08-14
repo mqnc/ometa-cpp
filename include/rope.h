@@ -16,7 +16,7 @@ public:
 	using iterator_type = decltype(std::ranges::cbegin(std::declval<T&>()));
 	using sentinel_type = decltype(std::ranges::cend(std::declval<T&>()));
 
-	using Leaf = std::ranges::subrange<iterator_type, sentinel_type>;
+	using Leaf = std::ranges::subrange<iterator_type, iterator_type>;
 
 	struct Children{
 		std::shared_ptr<Rope<T>> left;
@@ -41,11 +41,18 @@ public:
 
 	Rope(Leaf seg): node(seg) {}
 
-	Rope(iterator_type begin, sentinel_type end):
+	Rope(iterator_type begin, iterator_type end):
 	node{Leaf(begin, end)} {}
 
-	Rope(const T& data):
-	node{Leaf(data.begin(), data.end())} {}
+	Rope(iterator_type begin, sentinel_type end)
+	requires (!std::same_as<iterator_type, sentinel_type>)
+	{
+		iterator_type endIt = begin;
+		while(endIt != end){endIt++;}
+		node = Leaf(begin, endIt);
+	}
+
+	Rope(const T& data): Rope(data.begin(), data.end()) {}
 
 	Rope(
 		std::shared_ptr<Rope<T>> left,
