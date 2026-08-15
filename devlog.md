@@ -16,7 +16,6 @@ Next steps would be to rewrite all the examples using all the new features (main
 
 * match.next -> match.after
 * TValue -> V
-* I think right now parsing only works on range<I, I> not on range<I, S!=I> 
 * not sure how sexy I find it that Source is mutable so it can iterate and has operator== because its halfly an iterator
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
@@ -34,6 +33,7 @@ Next steps would be to rewrite all the examples using all the new features (main
 * Handle duplicate tags in valuetree
 * https://chatgpt.com/share/6a798626-a13c-83eb-95bf-62a99c84f919
 * clean up includes
+* sprinkle const like a mad man
 
 ```
 binding := abc:t0 ("+" abc)*:ts;

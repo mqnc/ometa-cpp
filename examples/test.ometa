@@ -302,6 +302,11 @@ int main() {
 	0 allOperators := <"a" "bc"*> | <() &"d" !"e" .> | <"fgh"+> | {ometa::Rope(MinimalForwardRange{"ijk"})};
 	allOperators.parse(MinimalForwardRange{"lmn"});
 
+	0 allOperators2 := <"a" "bc"*> | <() &"d" !"e" .> | <"fgh"+>;
+	allOperators2.parse(ometa::Rope("a") + `bc` + `bc`);
+	ometa::Rope("a") + "b";
+	"a" + ometa::Rope("b");
+
 	if(allPassed){
 		std::cout << "all passed!\n";
 		return EXIT_SUCCESS;
