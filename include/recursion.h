@@ -18,22 +18,24 @@ public:
 	{}
 };
 
-template <typename S, typename TValue, typename TContext = DefaultContext>
+template <typename TRawSource, typename TValue, typename TContext = DefaultContext>
 auto recursive(){
 
+	using TSource = decltype(wrapSource(std::declval<TRawSource>()));
+
 	auto wrappedChild =
-		std::make_shared<std::function<MaybeMatch<TValue, S>(Source<S>, TContext&)>>(
-			[](Source<S> src, TContext& ctx) -> MaybeMatch<TValue, S> {
+		std::make_shared<std::function<MaybeMatch<TValue, TSource>(TSource, TContext&)>>(
+			[](TSource src, TContext& ctx) -> MaybeMatch<TValue, TSource> {
 				throw std::runtime_error("recursive parser not defined");
 			}
 		);
 
-	auto parseFn = [wrappedChild](Source<S> src, TContext& ctx){
+	auto parseFn = [wrappedChild](TSource src, TContext& ctx){
 		return (*wrappedChild)(src, ctx);
 	};
 
 	auto define = [pWrapped = wrappedChild.get()](DerivedFromParser auto child){
-		*pWrapped = [child](Source<S> src, TContext& ctx){
+		*pWrapped = [child](TSource src, TContext& ctx){
 			return child.parseOn(src, ctx);
 		};
 	};

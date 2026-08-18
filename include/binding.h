@@ -12,9 +12,9 @@ DECL_DEBUG_TAG(STUB, "(stub)", false);
 
 auto stub() {
 
-	auto parseFn = []<forward_range S>
+	auto parseFn = []<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 			(void) ctx;

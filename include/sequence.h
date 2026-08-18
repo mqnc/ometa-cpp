@@ -10,9 +10,9 @@ DECL_DEBUG_TAG(SEQUENCE, "(sequence)", false);
 template <DerivedFromParser T1, DerivedFromParser T2>
 auto sequence(T1 child1, T2 child2) {
 
-	auto parseFn = [child1, child2]<forward_range S>
+	auto parseFn = [child1, child2]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 

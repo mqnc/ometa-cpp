@@ -9,9 +9,9 @@ DECL_DEBUG_TAG(EPSILON, "(epsilon)", false);
 
 auto epsilon() {
 
-	auto parseFn = []<forward_range S>
+	auto parseFn = []<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 			(void) ctx;

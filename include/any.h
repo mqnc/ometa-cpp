@@ -10,14 +10,13 @@ DECL_DEBUG_TAG(ANY, "(any)", false);
 
 auto any() {
 
-	auto parseFn = []<forward_range S>
+	auto parseFn = []<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 			(void) ctx;
-			return src.cursor != src.end
-				? makeMaybeMatch(ignore, src.next()) : fail;
+			return !src.empty() ? makeMaybeMatch(ignore, src.next()) : fail;
 		};
 
 	return parser<ANY>(parseFn);

@@ -7,6 +7,9 @@ I'm gonna write down my trains of thought here so once this project is super fam
 
 ### Most Pressing
 
+My last action was to refactor the source type. It is now a std::ranges::subrange where begin gets a Counter wrapper if it cant count position on its own. Aim is to facilitate deepest error report where we need to know how far we are in the code and also compare iterators for depth. MaybeMatch will not be std::optional, it will be `variant<value, error>`. See the master thesis of Bryan Ford. My plan for UTF8 is to ignore how complicated it is during normal parsing. Then when an error happens, we get an iterator for it and just iterate there again from the start, counting UTF8 characters and new lines to report line and column. I also want to implement the cut operator and manual error throws like
+Expression := A | B | C | Error("Expected Expression") or something.
+
 * I can also have some Meta class on each Parser instead of just a tag containing log thresholds and rule name
 * needs error handling and line+column tracking
 
@@ -16,7 +19,6 @@ Next steps would be to rewrite all the examples using all the new features (main
 
 * match.next -> match.after
 * TValue -> V
-* not sure how sexy I find it that Source is mutable so it can iterate and has operator== because its halfly an iterator
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
 * dislike: postfixed := primary _ tag? _ repetition? _ tag?
@@ -32,8 +34,10 @@ Next steps would be to rewrite all the examples using all the new features (main
 * Maybe we can allow this for side effect notation: `{sideEffects(); ~}` but users can also `#define SIDEF return ometa::ignore`
 * Handle duplicate tags in valuetree
 * https://chatgpt.com/share/6a798626-a13c-83eb-95bf-62a99c84f919
-* clean up includes
+* clean up includes, ensure pragma onces
 * sprinkle const like a mad man
+* short explanation in every file
+* consistent concept naming scheme
 
 ```
 binding := abc:t0 ("+" abc)*:ts;

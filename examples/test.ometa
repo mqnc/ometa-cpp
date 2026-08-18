@@ -19,7 +19,7 @@ public:
 		const char* p;
 		explicit Iterator(const char* p) : p(p) {}
 		friend class MinimalForwardRange;
-		friend class sentinel;
+		friend class Sentinel;
 
 	public:
 		Iterator() = default;
@@ -54,6 +54,8 @@ public:
 
 
 int main() {
+
+	using Snip = decltype(`snip`);
 
 	any := .;
 	EXPECT(any.parse("A"));
@@ -223,7 +225,7 @@ int main() {
 	binding_ts_0_0 := binding => {$ts[0]} => {$0};
 	EXPECT(binding_ts_0_0.parse("abc+abc+abc") == "+");
 
-	%recursion : {std::string_view} -> {ometa::Rope<std::string_view>};
+	%recursion : {std::string_view} -> {Snip};
 	%recursion := abc | <"(" recursion ")">;
 	EXPECT(recursion.parse("abc") == "abc");
 	EXPECT(recursion.parse("(abc)") == "(abc)");
@@ -231,7 +233,7 @@ int main() {
 
 	struct CtxInt{int v=0;};
 	CtxInt ctx;
-	%recursionWithContext : {std::string_view} @ {CtxInt} -> {ometa::Rope<std::string_view>};
+	%recursionWithContext : {std::string_view} @ {CtxInt} -> {Snip};
 	%recursionWithContext := abc | <"(" recursionWithContext ")"> => {@v = @v+1; return $0;};
 	EXPECT(recursionWithContext.parse("abc", ctx) == "abc");
 	EXPECT(recursionWithContext.parse("(abc)", ctx) == "(abc)");
@@ -257,11 +259,9 @@ int main() {
 	auto expected_result = std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7};
 	EXPECT(lit_123_567.parse(intSrc) == expected_result);
 
-	using Rope = ometa::Rope<std::string_view>;
-
 	struct MyContext{
 		ometa::ContextValue<int> digits{0};
-		ometa::ContextTable<Rope, Rope> variables;
+		ometa::ContextTable<Snip, Snip> variables;
 		OMETA_BACKTRACKING_FIELDS(digits, variables)
 	};
 
@@ -299,11 +299,11 @@ int main() {
 	0 %preDeclLogged0 := "a";
 	preDeclLogged0.parse("a");
 
-	0 allOperators := <"a" "bc"*> | <() &"d" !"e" .> | <"fgh"+> | {ometa::Rope(MinimalForwardRange{"ijk"})};
+	0 allOperators := <"a" "bc"*> | <() &"d" !"e" .> | <"fgh"+> | {ometa::Rope(ometa::wrapSource(MinimalForwardRange{"ijk"}))};
 	allOperators.parse(MinimalForwardRange{"lmn"});
 
 	0 allOperators2 := <"a" "bc"*> | <() &"d" !"e" .> | <"fgh"+>;
-	allOperators2.parse(ometa::Rope("a") + `bc` + `bc`);
+	allOperators2.parse(ometa::Rope(ometa::wrapSource("a")) + `bc` + `bc`);
 	ometa::Rope("a") + "b";
 	"a" + ometa::Rope("b");
 

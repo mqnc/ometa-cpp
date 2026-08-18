@@ -19,9 +19,9 @@ concept RepetitionValueType = std::is_same_v<
 template <DerivedFromParser T>
 auto repetition(T child, size_t min, size_t max) {
 
-	auto parseFn = [child, min, max]<forward_range S>
+	auto parseFn = [child, min, max]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 

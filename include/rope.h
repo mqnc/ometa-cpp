@@ -7,6 +7,9 @@
 #include <stack>
 #include <string_view>
 #include <ranges>
+#include <cassert>
+
+#include "source.h"
 
 namespace ometa {
 
@@ -170,7 +173,7 @@ Rope(const char (&)[N]) -> Rope<std::string_view>;
 Rope(const char*) -> Rope<std::string_view>;
 
 auto operator""_rope_(const char* str, size_t len) {
-	return Rope(std::string_view(str, len));
+	return Rope(wrapSource(std::string_view(str, len)));
 }
 
 auto operator+(const Rope<std::string_view>& lhs, const char* rhs) {
@@ -208,10 +211,10 @@ bool operator==(const Rope<T>& lhs, const char* rhs) {
 }
 
 namespace std {
-	// so a Rope<std::string_view> can be a key in a map
-	template<>
-	struct hash<ometa::Rope<std::string_view>> {
-		std::size_t operator()(const ometa::Rope<std::string_view>& rope) const {
+	// so a Rope can be a key in a map
+	template<typename T>
+	struct hash<ometa::Rope<T>> {
+		std::size_t operator()(const ometa::Rope<T>& rope) const {
 			std::string s;
 			s.reserve(rope.size());
 			for (const char c : rope){s += c;}

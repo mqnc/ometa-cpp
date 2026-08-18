@@ -31,9 +31,9 @@ DECL_DEBUG_TAG(IGNORE, "(ignore)", false);
 template <DerivedFromParser T>
 auto ignoreValue(T child) {
 
-	auto parseFn = [child]<forward_range S>
+	auto parseFn = [child]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 

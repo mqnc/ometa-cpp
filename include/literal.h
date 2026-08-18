@@ -14,20 +14,20 @@ DECL_DEBUG_TAG(LITERAL, "(literal)", false);
 
 auto literal(auto compare) {
 
-	auto parseFn = [compare]<forward_range S>
+	auto parseFn = [compare]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 			(void) ctx;
 
 			bool same = true;
 			for(auto c:compare){
-				if (src.cursor == src.end || c != *src.cursor){
+				if (src.empty() || c != src.front()){
 					same = false;
 					break;
 				}
-				src.advance();
+				src.advance(1);
 			}
 
 			return same ? makeMaybeMatch(ignore, src) : fail;

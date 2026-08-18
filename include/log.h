@@ -20,12 +20,12 @@ enum class LogEvent {
 	enter, accept, reject
 };
 
-template <forward_range S>
+template <Source TSource>
 void log(
 	std::string_view name,
 	LogEvent event,
-	Source<S> src,
-	Source<S> next
+	TSource src,
+	TSource next
 ) {
 	
 	if (event == LogEvent::accept || event == LogEvent::reject) {
@@ -43,12 +43,12 @@ void log(
 	std::cout << reset;
 
 	auto printFirstChar = [&event, &next](const auto& src) {
-		if (event == LogEvent::accept && src.cursor == next.cursor) {
+		if (event == LogEvent::accept && src.begin() == next.begin()) {
 			std::cout << green << "«" << reset;
 		}
-		if (src.cursor != src.end) {
+		if (!src.empty()) {
 			std::stringstream ss;
-			ss << *src.cursor;
+			ss << src.front();
 			if (ss.str() == " ") {
 				std::cout << blue << "·" << reset;
 			}

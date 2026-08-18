@@ -29,9 +29,9 @@ struct UnboundPredicate: public Parser<UNBOUND_PREDICATE, F> {
 template <Binding bind, DerivedFromParser T, typename P, typename FDiscarded>
 auto predicate(T child, UnboundPredicate<P, FDiscarded> pred) {
 
-	auto parseFn = [child, pred]<forward_range S>
+	auto parseFn = [child, pred]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 

@@ -9,7 +9,7 @@
 #include <string>
 #include <ctime>
 
-using Rope = ometa::Rope<std::string_view>;
+using Snip = decltype("snip"_rope_);
 
 int main(int argc, char* argv[]) {
 
@@ -55,7 +55,7 @@ int main(int argc, char* argv[]) {
 	DECL_DEBUG_TAG(RULE_indexedValueReference, "indexedValueReference", true); const auto indexedValueReference = ometa::rule<RULE_indexedValueReference>("$"_lit_ > ometa::capture(+ometa::range(('0'), ('9'))) >= ometa::action([](auto value, auto& context){return "ometa::pick<"_rope_ + value + ">(value)"_rope_;}));
 	DECL_DEBUG_TAG(RULE_taggedValueReference, "taggedValueReference", true); const auto taggedValueReference = ometa::rule<RULE_taggedValueReference>("$"_lit_ > identifier >= ometa::action([](auto value, auto& context){return "ometa::pick<\""_rope_ + value + "\">(value)"_rope_;}));
 
-	DECL_DEBUG_TAG(RULE_cppExpression, "cppExpression", true); auto cppExpression = ometa::recursive<std::string_view, Rope>();
+	DECL_DEBUG_TAG(RULE_cppExpression, "cppExpression", true); auto cppExpression = ometa::recursive<std::string_view, Snip>();
 	DECL_DEBUG_TAG(RULE_cppExpressionWithParens, "cppExpressionWithParens", true); const auto cppExpressionWithParens = ometa::rule<RULE_cppExpressionWithParens>("("_lit_ > cppExpression > ")"_lit_ >= ometa::action([](auto value, auto& context){return "("_rope_ + value + ")"_rope_;}));
 	DECL_DEBUG_TAG(RULE_cppExpressionWithBrackets, "cppExpressionWithBrackets", true); const auto cppExpressionWithBrackets = ometa::rule<RULE_cppExpressionWithBrackets>("["_lit_ > cppExpression > "]"_lit_ >= ometa::action([](auto value, auto& context){return "["_rope_ + value + "]"_rope_;}));
 	DECL_DEBUG_TAG(RULE_cppExpressionBetweenBraces, "cppExpressionBetweenBraces", true); const auto cppExpressionBetweenBraces = ometa::rule<RULE_cppExpressionBetweenBraces>("{"_lit_ > cppExpression > "}"_lit_);
@@ -67,17 +67,17 @@ int main(int argc, char* argv[]) {
 	cppExpression.define(ometa::rule<RULE_cppExpression>(*(identifier >= ometa::predicate([](auto value, auto& context){return  value != "return";})
 		| contextReference| viewTreeLiteral| cppLiteral| cppExpressionWithParens| cppExpressionWithBrackets| cppExpressionWithBraces| indexedValueReference| taggedValueReference| valueReference| !")"_lit_ > !"]"_lit_ > !"}"_lit_ > !";"_lit_ > ometa::capture(ometa::any())) >= ometa::concat));
 
-	DECL_DEBUG_TAG(RULE_cppCode, "cppCode", true); auto cppCode = ometa::recursive<std::string_view, Rope>();
+	DECL_DEBUG_TAG(RULE_cppCode, "cppCode", true); auto cppCode = ometa::recursive<std::string_view, Snip>();
 	DECL_DEBUG_TAG(RULE_cppCodeWithParens, "cppCodeWithParens", true); const auto cppCodeWithParens = ometa::rule<RULE_cppCodeWithParens>("("_lit_ > cppCode > ")"_lit_ >= ometa::action([](auto value, auto& context){return "("_rope_ + value + ")"_rope_;}));
 	DECL_DEBUG_TAG(RULE_cppCodeWithBrackets, "cppCodeWithBrackets", true); const auto cppCodeWithBrackets = ometa::rule<RULE_cppCodeWithBrackets>("["_lit_ > cppCode > "]"_lit_ >= ometa::action([](auto value, auto& context){return "["_rope_ + value + "]"_rope_;}));
 	DECL_DEBUG_TAG(RULE_cppCodeBetweenBraces, "cppCodeBetweenBraces", true); const auto cppCodeBetweenBraces = ometa::rule<RULE_cppCodeBetweenBraces>("{"_lit_ > cppCode > "}"_lit_);
 	DECL_DEBUG_TAG(RULE_cppCodeWithBraces, "cppCodeWithBraces", true); const auto cppCodeWithBraces = ometa::rule<RULE_cppCodeWithBraces>(cppCodeBetweenBraces >= ometa::action([](auto value, auto& context){return "{"_rope_ + value + "}"_rope_;}));
 	DECL_DEBUG_TAG(RULE_predicateCppCode, "predicateCppCode", true); const auto predicateCppCode = ometa::rule<RULE_predicateCppCode>("{"_lit_ > _ > "?"_lit_ > cppCode > "}"_lit_);
 
-	DECL_DEBUG_TAG(RULE_ruleForwardDecl, "ruleForwardDecl", true); auto ruleForwardDecl = ometa::recursive<std::string_view, Rope>();
-	DECL_DEBUG_TAG(RULE_ruleDefinition, "ruleDefinition", true); auto ruleDefinition = ometa::recursive<std::string_view, Rope>();
-	DECL_DEBUG_TAG(RULE_ruleAssignment, "ruleAssignment", true); auto ruleAssignment = ometa::recursive<std::string_view, Rope>();
-	DECL_DEBUG_TAG(RULE_macroDefinition, "macroDefinition", true); auto macroDefinition = ometa::recursive<std::string_view, Rope>();
+	DECL_DEBUG_TAG(RULE_ruleForwardDecl, "ruleForwardDecl", true); auto ruleForwardDecl = ometa::recursive<std::string_view, Snip>();
+	DECL_DEBUG_TAG(RULE_ruleDefinition, "ruleDefinition", true); auto ruleDefinition = ometa::recursive<std::string_view, Snip>();
+	DECL_DEBUG_TAG(RULE_ruleAssignment, "ruleAssignment", true); auto ruleAssignment = ometa::recursive<std::string_view, Snip>();
+	DECL_DEBUG_TAG(RULE_macroDefinition, "macroDefinition", true); auto macroDefinition = ometa::recursive<std::string_view, Snip>();
 
 	cppCode.define(ometa::rule<RULE_cppCode>(*(ruleForwardDecl| ruleDefinition| ruleAssignment| macroDefinition| contextReference| identifier| viewTreeLiteral| cppLiteral| cppCodeWithParens| cppCodeWithBrackets| cppCodeWithBraces| indexedValueReference| taggedValueReference| valueReference| ometa::capture(comment)| !")"_lit_ > !"]"_lit_ > !"}"_lit_ > ometa::capture(ometa::any())) >= ometa::concat));
 
@@ -90,7 +90,7 @@ int main(int argc, char* argv[]) {
 		"ometa::range(("_rope_ + ometa::pick<0>(value) + "), ("_rope_ + ometa::pick<1>(value) + "))"_rope_
 	;}));
 
-	DECL_DEBUG_TAG(RULE_expression, "expression", true); auto expression = ometa::recursive<std::string_view, Rope>();
+	DECL_DEBUG_TAG(RULE_expression, "expression", true); auto expression = ometa::recursive<std::string_view, Snip>();
 	DECL_DEBUG_TAG(RULE_expressionWithParens, "expressionWithParens", true); const auto expressionWithParens = ometa::rule<RULE_expressionWithParens>("("_lit_ > _ > expression > _ > ")"_lit_ >= ometa::action([](auto value, auto& context){return "("_rope_ + value + ")"_rope_;}));
 	DECL_DEBUG_TAG(RULE_capture, "capture", true); const auto capture = ometa::rule<RULE_capture>("<"_lit_ > _ > expression > _ > ">"_lit_ >= ometa::action([](auto value, auto& context){return "ometa::capture("_rope_ + value + ")"_rope_;}));
 

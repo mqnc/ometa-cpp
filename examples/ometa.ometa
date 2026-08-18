@@ -9,7 +9,7 @@
 #include <string>
 #include <ctime>
 
-using Rope = ometa::Rope<std::string_view>;
+using Snip = decltype(`snip`);
 
 int main(int argc, char* argv[]) {
 
@@ -63,7 +63,7 @@ int main(int argc, char* argv[]) {
 	indexedValueReference := "$" <{'0'}..{'9'}+> => {`ometa::pick<` + $ + `>(value)`};
 	taggedValueReference := "$" identifier => {`ometa::pick<\"` + $ + `\">(value)`};
 
-	%cppExpression : {std::string_view} -> {Rope};
+	%cppExpression : {std::string_view} -> {Snip};
 	cppExpressionWithParens := "(" cppExpression ")" => {`(` + $ + `)`};
 	cppExpressionWithBrackets := "[" cppExpression "]" => {`[` + $ + `]`};
 	cppExpressionBetweenBraces := "{" cppExpression "}";
@@ -86,17 +86,17 @@ int main(int argc, char* argv[]) {
 		| !")" !"]" !"}" !";" <.>
 	)* => ometa::concat;
 
-	%cppCode : {std::string_view} -> {Rope};
+	%cppCode : {std::string_view} -> {Snip};
 	cppCodeWithParens := "(" cppCode ")" => {`(` + $ + `)`};
 	cppCodeWithBrackets := "[" cppCode "]" => {`[` + $ + `]`};
 	cppCodeBetweenBraces := "{" cppCode "}";
 	cppCodeWithBraces := cppCodeBetweenBraces => {`{` + $ + `}`};
 	predicateCppCode := "{" _ "?" cppCode "}";
 
-	%ruleForwardDecl : {std::string_view} -> {Rope};
-	%ruleDefinition : {std::string_view} -> {Rope};
-	%ruleAssignment : {std::string_view} -> {Rope};
-	%macroDefinition : {std::string_view} -> {Rope};
+	%ruleForwardDecl : {std::string_view} -> {Snip};
+	%ruleDefinition : {std::string_view} -> {Snip};
+	%ruleAssignment : {std::string_view} -> {Snip};
+	%macroDefinition : {std::string_view} -> {Snip};
 
 	%cppCode := (
 		ruleForwardDecl
@@ -126,7 +126,7 @@ int main(int argc, char* argv[]) {
 		`ometa::range((` + $0 + `), (` + $1 + `))`
 	};
 
-	%expression : {std::string_view} -> {Rope};
+	%expression : {std::string_view} -> {Snip};
 	expressionWithParens := "(" _ expression _ ")" => {`(` + $ + `)`};
 	capture := "<" _ expression _ ">" => {`ometa::capture(` + $ + `)`};
 

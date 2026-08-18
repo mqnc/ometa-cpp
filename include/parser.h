@@ -40,8 +40,8 @@ public:
 	Parser(F parseFn): parseFn {parseFn} {}
 
 	// to be called internally by parent parsers
-	template <forward_range S>
-	auto parseOn(Source<S> src, auto& ctx) const {
+	template <Source TSource>
+	auto parseOn(TSource src, auto& ctx) const {
 
 		bool doLog = false;
 
@@ -91,14 +91,14 @@ public:
 	}
 
 	// to be called from the outside to start the parsing process
-	auto parse(const auto& src) const {
+	auto parse(const auto& source) const {
 		DefaultContext ctx;
-		return parse(src, ctx);
+		return parse(source, ctx);
 	}
 
 	template <typename TCtx>
-	auto parse(const auto& src, TCtx& ctx) const {
-		auto result = parseOn(Source(src), ctx);
+	auto parse(const auto& source, TCtx& context) const {
+		auto result = parseOn(wrapSource(source), context);
 		return unwrap(result);
 	}
 };
@@ -114,9 +114,9 @@ concept DerivedFromParser = requires {typename T::parse_fn_type;}
 
 template <Tag tag, DerivedFromParser P>
 auto tagResult(P child){
-	auto parseFn = [child]<forward_range S>
+	auto parseFn = [child]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 			auto result = child.parseOn(src, ctx);

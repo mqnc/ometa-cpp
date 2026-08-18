@@ -11,16 +11,16 @@ DECL_DEBUG_TAG(RANGE, "(range)", false);
 template <typename T1, typename T2>
 auto range(T1 a, T2 b) {
 
-	auto parseFn = [a, b]<forward_range S>
+	auto parseFn = [a, b]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 			(void) ctx;
 			return (
-				src.cursor != src.end
-				&& a <= *src.cursor
-				&& *src.cursor <= b
+				!src.empty()
+				&& a <= src.front()
+				&& src.front() <= b
 			) ? makeMaybeMatch(ignore, src.next()) : fail;
 		};
 

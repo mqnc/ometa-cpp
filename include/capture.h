@@ -10,9 +10,9 @@ DECL_DEBUG_TAG(CAPTURE, "(capture)", false);
 template <DerivedFromParser T>
 auto capture(T child) {
 
-	auto parseFn = [child]<forward_range S>
+	auto parseFn = [child]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 
@@ -20,7 +20,7 @@ auto capture(T child) {
 
 			return result.has_value() ?
 				makeMaybeMatch(
-					Rope<S>{src.cursor, result->next.cursor},
+					Rope<TSource>{src.begin(), result->next.begin()},
 					result->next
 				)
 				: fail;

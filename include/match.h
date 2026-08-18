@@ -9,42 +9,42 @@
 
 namespace ometa {
 
-template <typename TValue, forward_range S>
+template <typename TValue, Source TSource>
 struct Match {
 	TValue value;
-	Source<S> next;
+	TSource next;
 };
 
-template <typename TValue, forward_range S>
-using MaybeMatch = std::optional<Match<TValue, S>>;
+template <typename TValue, Source TSource>
+using MaybeMatch = std::optional<Match<TValue, TSource>>;
 
 inline const auto fail = std::nullopt;
 
 template <typename T>
 inline const auto fail_as = static_cast<T>(std::nullopt);
 
-template <typename TValue, forward_range S>
-inline MaybeMatch<TValue, S> makeMaybeMatch(TValue value, Source<S> next) {
-	return Match<TValue, S> {
+template <typename TValue, Source TSource>
+inline MaybeMatch<TValue, TSource> makeMaybeMatch(TValue value, TSource next) {
+	return Match<TValue, TSource> {
 		value, next
 	};
 }
 
-template <typename TValue, forward_range S>
-inline std::optional<TValue> unwrap(MaybeMatch<TValue, S> match) {
+template <typename TValue, Source TSource>
+inline std::optional<TValue> unwrap(MaybeMatch<TValue, TSource> match) {
 	return match ?
 		std::make_optional(match->value)
 		: fail;
 }
 
-template <typename TValue, forward_range S>
-std::ostream& operator<<(std::ostream& os, const Match<TValue, S> match) {
+template <typename TValue, Source TSource>
+std::ostream& operator<<(std::ostream& os, const Match<TValue, TSource> match) {
 	os << "{" << match.value << "}";
 	return os;
 }
 
-template <typename TValue, forward_range S>
-std::ostream& operator<<(std::ostream& os, const MaybeMatch<TValue, S> mmatch) {
+template <typename TValue, Source TSource>
+std::ostream& operator<<(std::ostream& os, const MaybeMatch<TValue, TSource> mmatch) {
 	if (mmatch) {
 		os << "{?" << mmatch->value << "?}";
 	}

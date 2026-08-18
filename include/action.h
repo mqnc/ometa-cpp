@@ -30,9 +30,9 @@ struct UnboundAction: public Parser<UNBOUND_ACTION, F> {
 template <Binding bind, DerivedFromParser T, typename A, typename FDiscarded>
 auto action(T child, UnboundAction<A, FDiscarded> act) {
 
-	auto parseFn = [child, act]<forward_range S>
+	auto parseFn = [child, act]<Source TSource>
 		(
-			Source<S> src,
+			TSource src,
 			auto& ctx
 		) {
 
