@@ -22,8 +22,19 @@ auto choice(T1 child1, T2 child2) {
 			static_assert(std::is_same_v<Result1Type, Result2Type>, "both children of a Choice must return same semantic value type");
 
 			auto result1 = child1.parseOn(src, ctx);
-			return result1.has_value() ?
-				result1 : child2.parseOn(src, ctx);
+
+			if(result1.isMatch()){
+				return result1;
+			}
+			else{
+				auto result2 = child2.parseOn(src, ctx);
+				
+				return Result2Type{
+					result2.match,
+					combineErrors(result1.errorInfo, result2.errorInfo)
+				};
+			}
+
 		};
 
 	return parser<CHOICE>(parseFn);

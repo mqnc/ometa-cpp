@@ -63,7 +63,7 @@ int main() {
 
 	capturedAny := <.>;
 	EXPECT(capturedAny.parse("A"));
-	EXPECT(capturedAny.parse("A") == "A");
+	EXPECT(capturedAny.parse("A").getValue() == "A");
 	EXPECT(not capturedAny.parse(""));
 
 	abc := <"abc">;
@@ -71,7 +71,7 @@ int main() {
 	ghi := <"ghi">;
 
 	literal := abc;
-	EXPECT(literal.parse("abcd") == "abc");
+	EXPECT(literal.parse("abcd").getValue() == "abc");
 	EXPECT(not literal.parse("abX"));
 	EXPECT(not literal.parse(""));
 
@@ -79,30 +79,30 @@ int main() {
 	EXPECT(literalWithEscapes.parse("\n \r \t \' \" \\ ' "));
 
 	ignoredLiteral := "jkl";
-	EXPECT(ometa::isIgnore(ignoredLiteral.parse("jkl").value()));
+	EXPECT(ometa::isIgnore(ignoredLiteral.parse("jkl").getValue()));
 
 	ignoreValue := ~abc;
-	EXPECT(ometa::isIgnore(ignoreValue.parse("abc").value()));
+	EXPECT(ometa::isIgnore(ignoreValue.parse("abc").getValue()));
 
 	range := {'a'}..{'m'};
 	EXPECT(range.parse("m"));
 	EXPECT(not range.parse("n"));
 	capturedRange := <range>;
-	EXPECT(capturedRange.parse("m") == "m");
+	EXPECT(capturedRange.parse("m").getValue() == "m");
 
 	sequence := abc def ghi;
 	sequence_0 := sequence => {$0};
 	sequence_1 := sequence => {$1};
 	sequence_2 := sequence => {$2};
-	EXPECT(sequence_0.parse("abcdefghi") == "abc");
-	EXPECT(sequence_1.parse("abcdefghi") == "def");
-	EXPECT(sequence_2.parse("abcdefghi") == "ghi");
+	EXPECT(sequence_0.parse("abcdefghi").getValue() == "abc");
+	EXPECT(sequence_1.parse("abcdefghi").getValue() == "def");
+	EXPECT(sequence_2.parse("abcdefghi").getValue() == "ghi");
 	EXPECT(not sequence.parse("abcdefghX"));
 
 	choice := abc | def | ghi;
-	EXPECT(choice.parse("abc") == "abc");
-	EXPECT(choice.parse("def") == "def");
-	EXPECT(choice.parse("ghi") == "ghi");
+	EXPECT(choice.parse("abc").getValue() == "abc");
+	EXPECT(choice.parse("def").getValue() == "def");
+	EXPECT(choice.parse("ghi").getValue() == "ghi");
 	EXPECT(not choice.parse("XXX"));
 
 	lookAhead := &abc;
@@ -117,28 +117,28 @@ int main() {
 	optional_0 := optional => {$0};
 	optional_1 := optional => {$1};
 	EXPECT(optional.parse("abcdef"));
-	EXPECT(optional_0.parse("abcdef").value().size() == 1);
-	EXPECT(optional_0.parse("abcdef").value()[0] == "abc");
-	EXPECT(optional_1.parse("abcdef") == "def");
+	EXPECT(optional_0.parse("abcdef").getValue().size() == 1);
+	EXPECT(optional_0.parse("abcdef").getValue()[0] == "abc");
+	EXPECT(optional_1.parse("abcdef").getValue() == "def");
 	EXPECT(optional.parse("def"));
-	EXPECT(optional_0.parse("def").value().size() == 0);
-	EXPECT(optional_1.parse("def") == "def");
+	EXPECT(optional_0.parse("def").getValue().size() == 0);
+	EXPECT(optional_1.parse("def").getValue() == "def");
 	EXPECT(not optional.parse("XXX"));
 
 	zeroOrMore := abc* def;
 	zeroOrMore_0 := zeroOrMore => {$0};
 	zeroOrMore_1 := zeroOrMore => {$1};
 	EXPECT(zeroOrMore.parse("abcabcdef"));
-	EXPECT(zeroOrMore_0.parse("abcabcdef").value().size() == 2);
-	EXPECT(zeroOrMore_0.parse("abcabcdef").value()[1] == "abc");
+	EXPECT(zeroOrMore_0.parse("abcabcdef").getValue().size() == 2);
+	EXPECT(zeroOrMore_0.parse("abcabcdef").getValue()[1] == "abc");
 	EXPECT(zeroOrMore_0.parse("abcdef"));
 	EXPECT(zeroOrMore_0.parse("def"));
 	EXPECT(not zeroOrMore.parse("XXX"));
 	
 	concatRepetitionOfIgnores := "a"* => ometa::concat;
-	EXPECT(ometa::isIgnore(concatRepetitionOfIgnores.parse("aa").value()));
+	EXPECT(ometa::isIgnore(concatRepetitionOfIgnores.parse("aa").getValue()));
 	concatRepetitionOfSequences := (<"a"> <"b">)* => ometa::concat;
-	EXPECT(concatRepetitionOfSequences.parse("abab").value() == "abab");
+	EXPECT(concatRepetitionOfSequences.parse("abab").getValue() == "abab");
 
 	oneOrMore := abc+ def;
 	EXPECT(oneOrMore.parse("abcabcdef"));
@@ -147,34 +147,34 @@ int main() {
 	EXPECT(not oneOrMore.parse("XXX"));
 
 	capture := <abc+ def>;
-	EXPECT(capture.parse("abcabcdef---") == "abcabcdef");
+	EXPECT(capture.parse("abcabcdef---").getValue() == "abcabcdef");
 
 	actionWithoutInput := {
 		EXPECT(ometa::isIgnore($));
 		return 123;
 	};
-	EXPECT(actionWithoutInput.parse("abc") == 123);
+	EXPECT(actionWithoutInput.parse("abc").getValue() == 123);
 
 	actionWithInput := abc => {
 		EXPECT($ == "abc");
 		return 456;
 	};
-	EXPECT(actionWithInput.parse("abc") == 456);
+	EXPECT(actionWithInput.parse("abc").getValue() == 456);
 
 	actionFirstWithoutInput := {$};
-	EXPECT(ometa::isIgnore(actionFirstWithoutInput.parse("abc").value()));
+	EXPECT(ometa::isIgnore(actionFirstWithoutInput.parse("abc").getValue()));
 
 	actionThenWithInput := <"abc"> => actionFirstWithoutInput;
-	EXPECT(actionThenWithInput.parse("abc") == "abc");
+	EXPECT(actionThenWithInput.parse("abc").getValue() == "abc");
 
 	0 loggingActionFirstWithoutInput := {$};
-	EXPECT(ometa::isIgnore(loggingActionFirstWithoutInput.parse("abc").value()));
+	EXPECT(ometa::isIgnore(loggingActionFirstWithoutInput.parse("abc").getValue()));
 
 	loggingActionThenWithInput := <"abc"> => loggingActionFirstWithoutInput;
-	EXPECT(loggingActionThenWithInput.parse("abc") == "abc");
+	EXPECT(loggingActionThenWithInput.parse("abc").getValue() == "abc");
 
 	viewTreeLiteralEscape := {`" \``}; // \` does not work in D so this comment restores fake D syntax highlighting :)
-	EXPECT(viewTreeLiteralEscape.parse("") == "\" `");
+	EXPECT(viewTreeLiteralEscape.parse("").getValue() == "\" `");
 
 	predicateWithoutInput := {?
 		EXPECT(ometa::isIgnore($));
@@ -187,7 +187,7 @@ int main() {
 		return true;
 	};
 	EXPECT(predicateWithInput.parse("abc"));
-	EXPECT(predicateWithInput.parse("abc") == "abc");
+	EXPECT(predicateWithInput.parse("abc").getValue() == "abc");
 
 	static bool wasIgnore = false;
 
@@ -221,28 +221,28 @@ int main() {
 
 	binding := abc:t0 (<"+"> abc)*:ts;
 	binding_t0 := binding => {$t0};
-	EXPECT(binding_t0.parse("abc+abc+abc") == "abc");
+	EXPECT(binding_t0.parse("abc+abc+abc").getValue() == "abc");
 	binding_ts_0_0 := binding => {$ts[0]} => {$0};
-	EXPECT(binding_ts_0_0.parse("abc+abc+abc") == "+");
+	EXPECT(binding_ts_0_0.parse("abc+abc+abc").getValue() == "+");
 
 	%recursion : {std::string_view} -> {Snip};
 	%recursion := abc | <"(" recursion ")">;
-	EXPECT(recursion.parse("abc") == "abc");
-	EXPECT(recursion.parse("(abc)") == "(abc)");
-	EXPECT(recursion.parse("((abc))") == "((abc))");
+	EXPECT(recursion.parse("abc").getValue() == "abc");
+	EXPECT(recursion.parse("(abc)").getValue() == "(abc)");
+	EXPECT(recursion.parse("((abc))").getValue() == "((abc))");
 
 	struct CtxInt{int v=0;};
 	CtxInt ctx;
 	%recursionWithContext : {std::string_view} @ {CtxInt} -> {Snip};
 	%recursionWithContext := abc | <"(" recursionWithContext ")"> => {@v = @v+1; return $0;};
-	EXPECT(recursionWithContext.parse("abc", ctx) == "abc");
-	EXPECT(recursionWithContext.parse("(abc)", ctx) == "(abc)");
-	EXPECT(recursionWithContext.parse("((abc))", ctx) == "((abc))");
+	EXPECT(recursionWithContext.parse("abc", ctx).getValue() == "abc");
+	EXPECT(recursionWithContext.parse("(abc)", ctx).getValue() == "(abc)");
+	EXPECT(recursionWithContext.parse("((abc))", ctx).getValue() == "((abc))");
 	EXPECT(ctx.v == 3);
 
 	macro[x, y, z] := z y x => ometa::concat;
 	parametrizedMacro := macro[abc, def, ghi];
-	EXPECT(parametrizedMacro.parse("ghidefabc") == "ghidefabc");
+	EXPECT(parametrizedMacro.parse("ghidefabc").getValue() == "ghidefabc");
 
 	std::string src = "0123456789abcdefghijklmnopqrstuvwxyz";
 	auto tree1 = ometa::Rope(std::string_view(src).substr(5, 5));
@@ -257,7 +257,7 @@ int main() {
 	auto lit567 = ometa::literal(std::vector<int>{5, 6, 7});
 	lit_123_567 := <. lit123* . lit567+>;
 	auto expected_result = std::vector<int>{0, 1, 2, 3, 4, 5, 6, 7};
-	EXPECT(lit_123_567.parse(intSrc) == expected_result);
+	EXPECT(lit_123_567.parse(intSrc).getValue() == expected_result);
 
 	struct MyContext{
 		ometa::ContextValue<int> digits{0};

@@ -3,6 +3,7 @@
 #include "parser.h"
 #include "rope.h"
 #include "ignore.h"
+#include "utils.h"
 
 namespace ometa {
 
@@ -17,11 +18,20 @@ auto range(T1 a, T2 b) {
 			auto& ctx
 		) {
 			(void) ctx;
+
+			std::string expectation = "expected symbol in specific range";
+			if constexpr (Stringifyable<T1> && Stringifyable<T2>){
+				expectation = "expected symbol in range \""
+					 + std::string(a) + "\"..\"" + std::string(b) + "\"";
+			}
+
 			return (
 				!src.empty()
 				&& a <= src.front()
 				&& src.front() <= b
-			) ? makeMaybeMatch(ignore, src.next()) : fail;
+			)
+				? match(ignore, src.next())
+				: error(expectation, src.begin());
 		};
 
 	return parser<RANGE>(parseFn);

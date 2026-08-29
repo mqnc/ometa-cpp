@@ -227,13 +227,17 @@ int main(int argc, char* argv[]) {
 	auto code = ometa::readFile(inputPath);
 
 	auto result = cppCode.parse(code, context);
-	if (result) {
-		ometa::writeFile(outputPath, *result);
+	if (result.isMatch()) {
+		ometa::writeFile(outputPath, result.getValue());
+		return EXIT_SUCCESS;
 	}
-	else {
-		std::cout << "fail\n";
+	else if (result.hasError()) {
+		std::cout << "error at " << result.getErrorPosition()
+			<< ": " << result.getErrorMessage() << "\n";
 		return EXIT_FAILURE;
 	}
-
-	return EXIT_SUCCESS;
+	else {
+		std::cout << "parse failed without error information\n";
+		return EXIT_FAILURE;
+	}
 }

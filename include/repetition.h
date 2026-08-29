@@ -25,9 +25,9 @@ auto repetition(T child, size_t min, size_t max) {
 			auto& ctx
 		) {
 
-			using ResultElementType = decltype(child.parseOn(src, ctx)->value);
+			using ResultElementType = std::remove_cvref_t<decltype(child.parseOn(src, ctx).getValue())>;
 			constexpr bool ignoreValues =
-				std::same_as<std::remove_cvref_t<ResultElementType>, Ignore>;
+				std::same_as<ResultElementType, Ignore>;
 
 			using ResultType = std::conditional_t<
 				ignoreValues,
@@ -36,23 +36,29 @@ auto repetition(T child, size_t min, size_t max) {
 			>;
 
 			ResultType result{};
+			std::optional<ErrorInfo<std::ranges::iterator_t<TSource>>> errorInfo = noError;
 
 			auto next = src;
 			bool success = true;
 			for (size_t i = 0; i < max; i++) {
+
 				auto childResult = child.parseOn(next, ctx);
-				if (childResult.has_value()) {
+				errorInfo = combineErrors(errorInfo, childResult.errorInfo);
+				
+				if (childResult.isMatch()) {
 					if constexpr(!ignoreValues){
-						result.push_back(childResult->value);
+						result.push_back(childResult.getValue());
 					}
-					next = childResult->next;
+					next = childResult.getAfter();
 				}
 				else {
 					success = i >= min;
 					break;
 				}
 			}
-			return success? makeMaybeMatch(result, next) : fail;
+			return success
+				? match(result, next)
+				: errorInfo;
 		};
 
 	return parser<REPETITION>(parseFn);

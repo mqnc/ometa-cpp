@@ -37,7 +37,11 @@ auto predicate(T child, UnboundPredicate<P, FDiscarded> pred) {
 
 			auto result = child.parseOn(src, ctx);
 
-			return result.has_value() && pred.fn(result->value, ctx) ? result : fail;
+			return result.isMatch() && pred.fn(result.getValue(), ctx)
+				? result
+				: not result.isMatch()
+					? result.errorInfo
+					: error("semantic predicate failed", src.begin());
 		};
 
 	if constexpr(bind == Binding::bound){

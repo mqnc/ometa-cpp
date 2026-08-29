@@ -37,14 +37,12 @@ auto ignoreValue(T child) {
 			auto& ctx
 		) {
 
-			auto result = child.parseOn(src, ctx);
+			auto childResult = child.parseOn(src, ctx);
 
-			return result.has_value() ?
-				makeMaybeMatch(
-					ignore,
-					result->next
-					)
-				: fail;
+			return childResult.isMatch()
+				? match(ignore, childResult.getAfter())
+				: childResult.errorInfo;
+
 		};
 
 	return parser<IGNORE>(parseFn);

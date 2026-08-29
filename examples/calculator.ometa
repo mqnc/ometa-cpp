@@ -48,13 +48,22 @@ int main(int argc, char* argv[]) {
 	sum := product (<"+" | "-"> product)* => lfoldSum;
 
 	%expression := sum;
+	start := expression !.;
 
-	auto result = expression.parse(argv[1]);
+	auto result = start.parse(argv[1]);
 
 	if(result) {
-		std::cout << argv[1] << "=" << *result << "\n";
+		std::cout << argv[1] << "=" << result.getValue() << "\n";
 		return EXIT_SUCCESS;
-	} else {
+	}
+	else if (result.hasError()) {
+		std::cout << "error at " << result.getErrorPosition()
+			<< ": " << result.getErrorMessage() << "\n";
 		return EXIT_FAILURE;
 	}
+	else {
+		std::cout << "parse failed without error information\n";
+		return EXIT_FAILURE;
+	}
+
 }

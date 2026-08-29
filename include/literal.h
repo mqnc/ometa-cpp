@@ -7,6 +7,7 @@
 #include "parser.h"
 #include "rope.h"
 #include "ignore.h"
+#include "utils.h"
 
 namespace ometa {
 
@@ -21,16 +22,25 @@ auto literal(auto compare) {
 		) {
 			(void) ctx;
 
+			auto it = src;
+
 			bool same = true;
 			for(auto c:compare){
-				if (src.empty() || c != src.front()){
+				if (it.empty() || c != it.front()){
 					same = false;
 					break;
 				}
-				src.advance(1);
+				it.advance(1);
 			}
 
-			return same ? makeMaybeMatch(ignore, src) : fail;
+			std::string expectation = "expected literal";
+			if constexpr (Stringifyable<decltype(compare)>){
+				expectation = "expected \"" + std::string(compare) + "\"";
+			}
+
+			return same
+				? match(ignore, it)
+				: error(expectation, src.begin());
 		};
 
 	return parser<LITERAL>(parseFn);

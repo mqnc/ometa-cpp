@@ -15,7 +15,7 @@ auto epsilon() {
 			auto& ctx
 		) {
 			(void) ctx;
-			return makeMaybeMatch(ignore, src);
+			return match(ignore, src);
 		};
 
 	return parser<EPSILON>(parseFn);

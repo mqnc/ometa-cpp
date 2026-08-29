@@ -18,17 +18,29 @@ auto lookAhead(T child) {
 			TSource src,
 			auto& ctx
 		) {
-			if constexpr (has_backup_method<decltype(ctx)>()) {
-				auto backup = ctx.backup();
-				auto result = child.parseOn(src, ctx);
-				ctx.restore(backup);
-				return result.has_value() == (polarity == positive) ?
-					makeMaybeMatch(ignore, src) : fail;
+			auto getChildResult = [&](){
+				if constexpr (has_backup_method<decltype(ctx)>()) {
+					auto backup = ctx.backup();
+					auto result = child.parseOn(src, ctx);
+					ctx.restore(backup);
+					return result;
+				}
+				else{
+					return child.parseOn(src, ctx);
+				}
+			};
+
+			auto childResult = getChildResult();
+
+			if constexpr (polarity == positive) {
+				return childResult.isMatch()
+					? match(ignore, src)
+					: childResult.errorInfo;
 			}
 			else{
-				auto result = child.parseOn(src, ctx);
-				return result.has_value() == (polarity == positive) ?
-					makeMaybeMatch(ignore, src) : fail;
+				return not childResult.isMatch()
+					? match(ignore, src)
+					: error("forbidden continuation", src.begin());
 			}
 		};
 

@@ -16,7 +16,9 @@ auto any() {
 			auto& ctx
 		) {
 			(void) ctx;
-			return !src.empty() ? makeMaybeMatch(ignore, src.next()) : fail;
+			return !src.empty()
+				? match(ignore, src.next())
+				: error("unexpected end of input", src.begin());
 		};
 
 	return parser<ANY>(parseFn);

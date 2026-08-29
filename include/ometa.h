@@ -16,11 +16,12 @@
 #include "action.h"
 #include "context.h"
 #include "recursion.h"
-#include "helpers.h"
+#include "commonactions.h"
 #include "rope.h"
 #include "rule.h"
 #include "logger.h"
 #include "wrapper.h"
+#include "utils.h"
 
 using ometa::operator""_lit_;
 using ometa::operator""_rope_;

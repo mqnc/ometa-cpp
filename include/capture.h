@@ -18,12 +18,12 @@ auto capture(T child) {
 
 			auto result = child.parseOn(src, ctx);
 
-			return result.has_value() ?
-				makeMaybeMatch(
-					Rope<TSource>{src.begin(), result->next.begin()},
-					result->next
+			return result.isMatch()
+				? match(
+					Rope<TSource>{src.begin(), result.getAfter().begin()},
+					result.getAfter()
 				)
-				: fail;
+				: result.errorInfo;
 		};
 
 	return parser<CAPTURE>(parseFn);

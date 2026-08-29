@@ -7,7 +7,7 @@
 #include <iostream>
 
 #include "source.h"
-#include "match.h"
+#include "result.h"
 #include "tag.h"
 #include "context.h"
 
@@ -64,7 +64,7 @@ public:
 			auto result = parseFn(src, ctx);
 
 			if (doLog){
-				if(result){ log(Tag::name(), LogEvent::accept, src, result->next); }
+				if(result){ log(Tag::name(), LogEvent::accept, src, result.getAfter()); }
 				else{ log(Tag::name(), LogEvent::reject, src, src); }
 			}
 		
@@ -82,7 +82,7 @@ public:
 			auto result = parseFn(src, ctx);
 
 			if (doLog){
-				if(result){ log(Tag::name(), LogEvent::accept, src, result->next); }
+				if(result.isMatch()){ log(Tag::name(), LogEvent::accept, src, result.getAfter()); }
 				else{ log(Tag::name(), LogEvent::reject, src, src); }
 			}
 
@@ -98,8 +98,7 @@ public:
 
 	template <typename TCtx>
 	auto parse(const auto& source, TCtx& context) const {
-		auto result = parseOn(wrapSource(source), context);
-		return unwrap(result);
+		return parseOn(wrapSource(source), context);
 	}
 };
 
@@ -120,12 +119,9 @@ auto tagResult(P child){
 			auto& ctx
 		) {
 			auto result = child.parseOn(src, ctx);
-			return (result) ?
-				makeMaybeMatch(
-					makeTagged<tag>(result->value),
-					result->next
-					)
-				: fail;
+			return result.isMatch()
+				? match(makeTagged<tag>(result.getValue()), result.getAfter())
+				: result.errorInfo;
 		};
 	return parser<TAGGER>(parseFn);
 }

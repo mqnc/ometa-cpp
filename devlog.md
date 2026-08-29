@@ -7,6 +7,15 @@ I'm gonna write down my trains of thought here so once this project is super fam
 
 ### Most Pressing
 
+I implemented deepest error report according to Bryan Ford's master's thesis. It needs to be tested. One tiny test I did was not satisfying. When running the calculator like so:
+```
+./build/calculator_new_parser "5+4*3^(2+x"
+./build/calculator_new_parser "5+4*3^((2+1-0)"
+```
+it always reports `error at ^((2+1-0): forbidden continuation` and I wonder why it doesn't make it to the actual error.
+
+I also need to not print everything after the iterator and have some nicer error reports but that will come with the line:column implementation.
+
 My last action was to refactor the source type. It is now a std::ranges::subrange where begin gets a Counter wrapper if it cant count position on its own. Aim is to facilitate deepest error report where we need to know how far we are in the code and also compare iterators for depth. MaybeMatch will not be std::optional, it will be `variant<value, error>`. See the master thesis of Bryan Ford. My plan for UTF8 is to ignore how complicated it is during normal parsing. Then when an error happens, we get an iterator for it and just iterate there again from the start, counting UTF8 characters and new lines to report line and column. I also want to implement the cut operator and manual error throws like
 Expression := A | B | C | Error("Expected Expression") or something.
 
@@ -17,7 +26,6 @@ Expression := A | B | C | Error("Expected Expression") or something.
 
 Next steps would be to rewrite all the examples using all the new features (mainly bindings and context) and also implement some famous parsers, mainly json, json5, lua5.3, g++ or clang ast output, write a minimal C++ formatter.
 
-* match.next -> match.after
 * TValue -> V
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
