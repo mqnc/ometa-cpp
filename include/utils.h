@@ -28,9 +28,9 @@ inline void writeFile(const std::string& filename, const T& content) {
 	ofs << content;
 }
 
-template<typename T>
-concept Stringifyable = requires(T thing) {
-	std::string(thing);
+template <typename T>
+concept Ostreamable = requires(std::ostream& os, T value) {
+	os << value;
 };
 
 inline auto tic() {

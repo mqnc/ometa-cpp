@@ -1,5 +1,7 @@
 #pragma once
 
+#include <sstream>
+
 #include "parser.h"
 #include "rope.h"
 #include "ignore.h"
@@ -19,11 +21,16 @@ auto range(T1 a, T2 b) {
 		) {
 			(void) ctx;
 
-			std::string expectation = "expected symbol in specific range";
-			if constexpr (Stringifyable<T1> && Stringifyable<T2>){
-				expectation = "expected symbol in range \""
-					 + std::string(a) + "\"..\"" + std::string(b) + "\"";
-			}
+			auto expectation = [&a, &b]() -> std::string {
+				if constexpr (Ostreamable<T1> && Ostreamable<T2>){
+					std::stringstream ss;
+					ss << "expected symbol in range \"" << a << "\"..\"" << b << "\"";
+					return ss.str();
+				}
+				else{
+					return "expected symbol in specific range";
+				}
+			};
 
 			return (
 				!src.empty()
@@ -31,7 +38,7 @@ auto range(T1 a, T2 b) {
 				&& src.front() <= b
 			)
 				? match(ignore, src.next())
-				: error(expectation, src.begin());
+				: error(expectation(), src.begin());
 		};
 
 	return parser<RANGE>(parseFn);

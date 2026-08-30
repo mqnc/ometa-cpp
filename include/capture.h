@@ -16,14 +16,15 @@ auto capture(T child) {
 			auto& ctx
 		) {
 
-			auto result = child.parseOn(src, ctx);
+			auto childResult = child.parseOn(src, ctx);
 
-			return result.isMatch()
+			return childResult.isMatch()
 				? match(
-					Rope<TSource>{src.begin(), result.getAfter().begin()},
-					result.getAfter()
+					Rope<TSource>{src.begin(), childResult.getAfter().begin()},
+					childResult.getAfter(),
+					childResult.errorInfo
 				)
-				: result.errorInfo;
+				: childResult.errorInfo;
 		};
 
 	return parser<CAPTURE>(parseFn);

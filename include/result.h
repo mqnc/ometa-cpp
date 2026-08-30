@@ -56,6 +56,11 @@ Result<TValue, TSource> match(TValue value, TSource after){
 	return Result<TValue, TSource>(Match<TValue, TSource>{value, after}, noError);
 }
 
+template <typename TValue, typename TSource, typename TIter>
+Result<TValue, TSource> match(TValue value, TSource after, std::optional<ErrorInfo<TIter>> errorInfo){
+	return Result<TValue, TSource>(Match<TValue, TSource>{value, after}, errorInfo);
+}
+
 template <typename TIter>
 std::optional<ErrorInfo<TIter>> error(const std::string& message, TIter position){
 	return ErrorInfo<TIter>{message, position};
@@ -67,7 +72,7 @@ std::optional<ErrorInfo<TIter>> combineErrors(std::optional<ErrorInfo<TIter>> er
 	if(!error2.has_value()){return error1;}
 	if(error1->position > error2->position){return error1;}
 	if(error2->position > error1->position){return error2;}
-	return ErrorInfo<TIter>{error1->message + "; " + error2->message, error1->position};
+	return ErrorInfo<TIter>{error1->message + " / " + error2->message, error1->position};
 }
 
 }

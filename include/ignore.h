@@ -40,7 +40,11 @@ auto ignoreValue(T child) {
 			auto childResult = child.parseOn(src, ctx);
 
 			return childResult.isMatch()
-				? match(ignore, childResult.getAfter())
+				? match(
+					ignore,
+					childResult.getAfter(),
+					childResult.errorInfo
+				)
 				: childResult.errorInfo;
 
 		};

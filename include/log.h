@@ -24,6 +24,7 @@ template <Source TSource>
 void log(
 	std::string_view name,
 	LogEvent event,
+	const std::string& errorMessage,
 	TSource src,
 	TSource next
 ) {
@@ -64,7 +65,7 @@ void log(
 			return true;
 		}
 		else {
-			std::cout << blue << "∎" << reset;
+			std::cout << blue << "␃" << reset;
 			return false;
 		}
 	};
@@ -75,7 +76,7 @@ void log(
 		i++;
 	}
 
-	std::cout << "\n";
+	std::cout << " " << red << errorMessage << reset << "\n";
 
 	if (event == LogEvent::enter) { logIndent++; }
 }

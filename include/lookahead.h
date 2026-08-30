@@ -34,12 +34,12 @@ auto lookAhead(T child) {
 
 			if constexpr (polarity == positive) {
 				return childResult.isMatch()
-					? match(ignore, src)
+					? match(ignore, src, childResult.errorInfo)
 					: childResult.errorInfo;
 			}
 			else{
 				return not childResult.isMatch()
-					? match(ignore, src)
+					? match(ignore, src) // discard error because failure is success in neg. look ahead
 					: error("forbidden continuation", src.begin());
 			}
 		};

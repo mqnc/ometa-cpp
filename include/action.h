@@ -36,14 +36,14 @@ auto action(T child, UnboundAction<A, FDiscarded> act) {
 			auto& ctx
 		) {
 
-			auto result = child.parseOn(src, ctx);
+			auto childResult = child.parseOn(src, ctx);
 
-			static_assert(!std::is_same_v<decltype(act.fn(result.getValue(), ctx)), void>,
+			static_assert(!std::is_same_v<decltype(act.fn(childResult.getValue(), ctx)), void>,
 				"An action must return a value (which can be ometa::ignore).");
 
-			return result.isMatch()
-				? match(act.fn(result.getValue(), ctx), result.getAfter())
-				: result.errorInfo;
+			return childResult.isMatch()
+				? match(act.fn(childResult.getValue(), ctx), childResult.getAfter(), childResult.errorInfo)
+				: childResult.errorInfo;
 
 		};
 

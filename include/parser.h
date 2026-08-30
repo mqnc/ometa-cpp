@@ -54,40 +54,34 @@ public:
 			ctx.nextLogThreshold = INT_MAX;
 		}
 
-		if constexpr (has_backup_method<decltype(ctx)>()) {
-			auto backup = ctx.backup();
-		
-			if (doLog){
-				log(Tag::name(), LogEvent::enter, src, src);
+		auto parseWithContext = [this](TSource src, auto& ctx){
+			if constexpr (has_backup_method<decltype(ctx)>()) {
+				auto backup = ctx.backup();
+				auto result = parseFn(src, ctx);
+				if (!result) {
+					ctx.restore(backup);
+				}
+				return result;
 			}
-
-			auto result = parseFn(src, ctx);
-
-			if (doLog){
-				if(result){ log(Tag::name(), LogEvent::accept, src, result.getAfter()); }
-				else{ log(Tag::name(), LogEvent::reject, src, src); }
+			else{
+				return parseFn(src, ctx);
 			}
-		
-			if (!result) {
-				ctx.restore(backup);
-			}
+		};
 
-			return result;
+		if (doLog){
+			log(Tag::name(), LogEvent::enter, "", src, src);
 		}
-		else{
-			if (doLog){
-				log(Tag::name(), LogEvent::enter, src, src);
-			}
 
-			auto result = parseFn(src, ctx);
+		auto result = parseWithContext(src, ctx);
 
-			if (doLog){
-				if(result.isMatch()){ log(Tag::name(), LogEvent::accept, src, result.getAfter()); }
-				else{ log(Tag::name(), LogEvent::reject, src, src); }
-			}
-
-			return result;
+		if (doLog){
+			auto errorInfo = result.hasError() ? result.getErrorMessage() : "";
+			if(result){ log(Tag::name(), LogEvent::accept, "", src, result.getAfter()); }
+			else{ log(Tag::name(), LogEvent::reject, errorInfo, src, src); }
 		}
+
+		return result;
+
 	}
 
 	// to be called from the outside to start the parsing process

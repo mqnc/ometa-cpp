@@ -3,6 +3,7 @@
 #include <string>
 #include <string_view>
 #include <algorithm>
+#include <sstream>
 
 #include "parser.h"
 #include "rope.h"
@@ -33,14 +34,20 @@ auto literal(auto compare) {
 				it.advance(1);
 			}
 
-			std::string expectation = "expected literal";
-			if constexpr (Stringifyable<decltype(compare)>){
-				expectation = "expected \"" + std::string(compare) + "\"";
-			}
+			auto expectation = [&compare]() -> std::string {
+				if constexpr (Ostreamable<decltype(compare)>){
+					std::stringstream ss;
+					ss << "expected \"" << compare << "\"";
+					return ss.str();
+				}
+				else{
+					return "expected literal";
+				}
+			};
 
 			return same
 				? match(ignore, it)
-				: error(expectation, src.begin());
+				: error(expectation(), src.begin());
 		};
 
 	return parser<LITERAL>(parseFn);

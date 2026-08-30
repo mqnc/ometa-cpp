@@ -57,7 +57,7 @@ auto repetition(T child, size_t min, size_t max) {
 				}
 			}
 			return success
-				? match(result, next)
+				? match(result, next, errorInfo)
 				: errorInfo;
 		};
 
