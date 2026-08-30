@@ -8,6 +8,9 @@
 namespace ometa {
 
 DECL_DEBUG_TAG(REPETITION, "(repetition)", false);
+DECL_DEBUG_TAG(OPTIONAL, "(optional)", false);
+DECL_DEBUG_TAG(ZERO_OR_MORE, "(zeroOrMore)", false);
+DECL_DEBUG_TAG(ONE_OR_MORE, "(oneOrMore)", false);
 
 template <typename T>
 using RepetitionValue = std::deque<T>;
@@ -16,10 +19,10 @@ concept RepetitionValueType = std::is_same_v<
 	T, RepetitionValue<typename T::value_type>
 	>;
 
-template <DerivedFromParser T>
-auto repetition(T child, size_t min, size_t max) {
+template <size_t min, size_t max, DerivedFromParser T>
+auto repetition(T child) {
 
-	auto parseFn = [child, min, max]<Source TSource>
+	auto parseFn = [child]<Source TSource>
 		(
 			TSource src,
 			auto& ctx
@@ -61,24 +64,35 @@ auto repetition(T child, size_t min, size_t max) {
 				: errorInfo;
 		};
 
-	return parser<REPETITION>(parseFn);
+	if constexpr(min==0 && max==1){
+		return parser<OPTIONAL>(parseFn);
+	}
+	else if constexpr(min==0 && max==SIZE_MAX){
+		return parser<ZERO_OR_MORE>(parseFn);
+	}
+	else if constexpr(min==1 && max==SIZE_MAX){
+		return parser<ONE_OR_MORE>(parseFn);
+	}
+	else {
+		return parser<REPETITION>(parseFn);
+	}
 }
 
 template <DerivedFromParser T>
 auto operator-(T parser) {
-	return repetition(parser, 0, 1);
+	return repetition<0, 1>(parser);
 }
 template <DerivedFromParser T>
 auto operator*(T parser) {
-	return repetition(parser, 0, (size_t) -1);
+	return repetition<0, SIZE_MAX>(parser);
 }
 template <DerivedFromParser T>
 auto operator+(T parser) {
-	return repetition(parser, 1, (size_t) -1);
+	return repetition<1, SIZE_MAX>(parser);
 }
 
 template <class T>
-std::ostream& operator<<(std::ostream& os, std::deque<T> const& vals) {
+std::ostream& operator<<(std::ostream& os, RepetitionValue<T> const& vals) {
 	os << "[";
 	std::string sep = "";
 	for (auto val: vals) {
