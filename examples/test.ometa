@@ -105,6 +105,28 @@ int main() {
 	EXPECT(choice.parse("ghi").getValue() == "ghi");
 	EXPECT(not choice.parse("XXX"));
 
+	cut := "aa"
+		| "b" ^ "b"
+		| "bx"
+		| "cc";
+	outerChoice1 := cut | "bx";
+	EXPECT(cut.parse("aa"));
+	EXPECT(cut.parse("bb"));
+	EXPECT(not cut.parse("bx"));
+	EXPECT(cut.parse("cc"));
+	EXPECT(outerChoice1.parse("bx"));
+
+	globalCut := "aa"
+		| "b" ^^ "b"
+		| "bx"
+		| "cc";
+	outerChoice2 := globalCut | "bx";
+	EXPECT(globalCut.parse("aa"));
+	EXPECT(globalCut.parse("bb"));
+	EXPECT(not globalCut.parse("bx"));
+	EXPECT(globalCut.parse("cc"));
+	EXPECT(not outerChoice2.parse("bx"));
+
 	lookAhead := &abc;
 	EXPECT(lookAhead.parse("abc"));
 	EXPECT(not lookAhead.parse("XXX"));
@@ -112,6 +134,9 @@ int main() {
 	negativeLookAhead := !abc;
 	EXPECT(not negativeLookAhead.parse("abc"));
 	EXPECT(negativeLookAhead.parse("XXX"));
+
+	lookAheadWithCut := "a" &globalCut | "abx";
+	EXPECT(lookAheadWithCut.parse("abx"));
 
 	optional := abc? def;
 	optional_0 := optional => {$0};

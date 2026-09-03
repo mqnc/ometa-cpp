@@ -35,6 +35,8 @@ void restore(const decltype(OMETA_MAP_BACKUP_METHOD(__VA_ARGS__))& backup) { \
 namespace ometa {
 
 struct DefaultContext{
+	bool cut = false;
+	bool globalCut = false;
 	int logLevel = 0;
 	int nextLogThreshold = INT_MAX;
 	int ruleLogThreshold = 2;
