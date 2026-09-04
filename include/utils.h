@@ -29,18 +29,10 @@ inline void writeFile(const std::string& filename, const T& content) {
 }
 
 template <typename F>
-class Guard {
-	F fn;
-
-public:
-	explicit Guard(F fn): fn {std::move(fn)} {}
-	~Guard() {
-		fn();
-	}
+struct Guard {
+	const F fn;
+	~Guard() {fn();}
 };
-
-template <typename F>
-Guard(F) -> Guard<F>;
 
 template <typename T>
 concept Ostreamable = requires(std::ostream& os, T value) {

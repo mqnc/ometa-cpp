@@ -165,9 +165,12 @@ int main(int argc, char* argv[]) {
 			"const auto "_rope_ + ometa::pick<0>(value) + " = [=]("_rope_ + ometa::pick<1>(value) + "){return "_rope_ + ometa::pick<2>(value) + ";};"_rope_
 		;})));
 
+	DECL_DEBUG_TAG(RULE_eof, "eof", true); const auto eof = ometa::rule<RULE_eof>(!ometa::any());
+	DECL_DEBUG_TAG(RULE_start, "start", true); const auto start = ometa::rule<RULE_start>(cppCode > eof);
+
 	auto code = ometa::readFile(inputPath);
 
-	auto result = cppCode.parse(code, context);
+	auto result = start.parse(code, context);
 	if (result.isMatch()) {
 		ometa::writeFile(outputPath, result.getValue());
 		return EXIT_SUCCESS;

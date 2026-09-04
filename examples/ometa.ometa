@@ -227,9 +227,12 @@ int main(int argc, char* argv[]) {
 			`const auto ` + $0 + ` = [=](` + $1 + `){return ` + $2 + `;};`
 		};
 
+	eof := !.;
+	start := cppCode eof;
+
 	auto code = ometa::readFile(inputPath);
 
-	auto result = cppCode.parse(code, context);
+	auto result = start.parse(code, context);
 	if (result.isMatch()) {
 		ometa::writeFile(outputPath, result.getValue());
 		return EXIT_SUCCESS;

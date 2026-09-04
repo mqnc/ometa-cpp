@@ -25,12 +25,12 @@ auto lookAhead(T child) {
 				outerCut = ctx.cut;
 				outerGlobalCut = ctx.globalCut;
 			}
-			Guard guard([&](){ // guard must not be destructed by closing if constexpr scope
+			Guard guard{[&](){ // guard must not be destructed by closing if constexpr scope
 				if constexpr (DerivedFromDefaultContext<decltype(ctx)>){
 					ctx.cut = outerCut;
 					ctx.globalCut = outerGlobalCut;
 				}
-			});
+			}};
 
 			auto getChildResult = [&](){
 				if constexpr (has_backup_method<decltype(ctx)>()) {

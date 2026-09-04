@@ -64,10 +64,10 @@ auto cutScope(T child) {
 			if constexpr (DerivedFromDefaultContext<decltype(ctx)>){
 				bool outerCut = ctx.cut;
 				bool outerGlobalCut = ctx.globalCut;
-				Guard guard([&](){
+				Guard guard{[&](){
 					ctx.cut = outerCut;
 					ctx.globalCut = ctx.globalCut || outerGlobalCut;
-				});
+				}};
 				ctx.cut = false;
 				ctx.globalCut = false;
 				return child.parseOn(src, ctx);
