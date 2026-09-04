@@ -19,7 +19,6 @@ Expression := A | B | C | Error("Expected Expression") or something.
 
 Next steps would be to rewrite all the examples using all the new features (mainly bindings and context) and also implement some famous parsers, mainly json, json5, lua5.3, g++ or clang ast output, write a minimal C++ formatter.
 
-* exception safety (use guards when things need to be restored)
 * TValue -> V
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
@@ -40,6 +39,8 @@ Next steps would be to rewrite all the examples using all the new features (main
 * sprinkle const like a mad man
 * short explanation in every file
 * consistent concept naming scheme
+* repetition<0, 1> could return a std::optional
+* use tags in ometa grammar
 
 ```
 binding := abc:t0 ("+" abc)*:ts;

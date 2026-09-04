@@ -35,9 +35,10 @@ auto lookAhead(T child) {
 			auto getChildResult = [&](){
 				if constexpr (has_backup_method<decltype(ctx)>()) {
 					auto backup = ctx.backup();
-					auto result = child.parseOn(src, ctx);
-					ctx.restore(backup);
-					return result;
+					Guard guard{[&](){
+						ctx.restore(backup);
+					}};
+					return child.parseOn(src, ctx);;
 				}
 				else{
 					return child.parseOn(src, ctx);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "parser.h"
+#include "utils.h"
 
 namespace ometa {
 
@@ -54,12 +55,12 @@ public:
 			if(setRuleLogThreshold != -1){ctx.ruleLogThreshold = setRuleLogThreshold;}
 			if(setParserLogThreshold != -1){ctx.parserLogThreshold = setParserLogThreshold;}
 
-			auto result = child.parseOn(src, ctx);
+			Guard guard{[&](){
+				ctx.parserLogThreshold = restoreParserLogThreshold;
+				ctx.ruleLogThreshold = restoreRuleLogThreshold;
+			}};
 
-			ctx.parserLogThreshold = restoreParserLogThreshold;
-			ctx.ruleLogThreshold = restoreRuleLogThreshold;
-		
-			return result;
+			return child.parseOn(src, ctx);
 		}
 		else{
 			return child.parseOn(src, ctx);

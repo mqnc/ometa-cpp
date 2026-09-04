@@ -87,6 +87,14 @@ bracedExpression := "(" myExpression ")"; // reference
 %myExpression := primary | bracedExpression; // definition
 %myExpressionWithContext : {std::string} @ {MyContext} -> {int}; // with context
 
+// cut:
+myCut := A ^ B // commit to this branch and fail enclosing choice if it fails
+	| A C; // will never be reached
+
+// global cut:
+myGlobalCut := A ^^ B // commit and fail the whole parse if it fails
+// (except inside look ahead)
+
 // bindings:
 myBinding := firstThing:x secondThing:y => {$x + $y};
 

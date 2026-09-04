@@ -35,12 +35,12 @@ auto predicate(T child, UnboundPredicate<P, FDiscarded> pred) {
 			auto& ctx
 		) {
 
-			auto result = child.parseOn(src, ctx);
+			auto childResult = child.parseOn(src, ctx);
 
-			return result.isMatch() && pred.fn(result.getValue(), ctx)
-				? result
-				: not result.isMatch()
-					? result.errorInfo
+			return childResult.isMatch() && pred.fn(childResult.getValue(), ctx)
+				? childResult
+				: not childResult.isMatch()
+					? childResult.errorInfo
 					: error("semantic predicate failed", src.begin());
 		};
 
