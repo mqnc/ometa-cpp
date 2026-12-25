@@ -19,8 +19,34 @@ public:
 };
 
 template <typename Tag, DerivedFromParser T>
+class RuleWrapperFn {
+public:
+	T child;
+	RuleWrapperFn(T parser):child{parser}{};
+	auto operator()(auto src, auto& ctx) const {
+		auto childResult = child.parseOn(src, ctx);
+		using ResultType = decltype(childResult);
+
+		if (childResult.hasError() && childResult.getErrorPosition() > src.begin()){
+			return childResult;
+		}
+		else if (childResult.hasError() && childResult.getErrorPosition() == src.begin()){
+			return ResultType{
+				childResult.match,
+				error(std::string("expected ") + std::string(Tag::name()), src.begin())
+			};
+		}
+		else {
+			return childResult.isMatch()
+				? ResultType{childResult.match}
+				: error(std::string("expected ") + std::string(Tag::name()), src.begin());
+		}
+	}
+};
+
+template <typename Tag, DerivedFromParser T>
 inline auto rule(T body) {
-	return RuleWrapper<Tag, WrapperFn<T>>(WrapperFn<T>(body));
+	return RuleWrapper<Tag, RuleWrapperFn<Tag, T>>(RuleWrapperFn<Tag, T>(body));
 }
 
 }
