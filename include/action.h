@@ -10,7 +10,7 @@
 // but we must also be able to pipe things into it:
 //
 // act := {...}; // unbound use - we feed an empty into it
-// paramAct := a act; // now bound - a's value is piped into it
+// paramAct := a => act; // now bound - a's value is piped into it
 
 namespace ometa {
 

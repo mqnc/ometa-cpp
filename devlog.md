@@ -19,6 +19,7 @@ Expression := A | B | C | Error("Expected Expression") or something.
 
 Next steps would be to rewrite all the examples using all the new features (mainly bindings and context) and also implement some famous parsers, mainly json, json5, lua5.3, g++ or clang ast output, write a minimal C++ formatter.
 
+* Can we unify empty and ignore? Have I tried that before?
 * TValue -> V
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
@@ -26,12 +27,10 @@ Next steps would be to rewrite all the examples using all the new features (main
 * preserve whitespaces
 * prettify debug log
 * error handling
-* UTF8
 * maybe propagate an ignore_value flag (or maybe not, we might want the side effects)
 * do some projects like a lua, clang and json5 parser, note errors and catch them with awesome eigen error reports
 * memoize (aka packrat parsing); however, need to be aware that context can change parsing result
 * parse and summarize clang error output
-* make repetition count templated so we can log oneOrMore, zeroOrMore and optional or maybe make optional separate
 * Maybe we can allow this for side effect notation: `{sideEffects(); ~}` but users can also `#define SIDEF return ometa::ignore`
 * Handle duplicate tags in valuetree
 * https://chatgpt.com/share/6a798626-a13c-83eb-95bf-62a99c84f919
@@ -541,6 +540,89 @@ Thing is, why would I ever need a stack embedded inside the context when the par
 
 
 I have just refactored contexts to be purely C++ apart from context references inside actions/predicates. Much nicer now. https://chatgpt.com/share/6a744f21-924c-83eb-abca-7165aae49bf9
+
+# UTF-8
+
+I wanted to do UTF8. This requires three things to work: any, literal and ranges.
+
+I had a bit of back and forth with ChatGPT and decided to screw it. See here: https://chatgpt.com/share/6a9c899b-c208-83ed-bb03-d7136e3586be
+
+Here was the beginning of my implementation:
+
+```cpp
+// DOES NOT WORK; NEEDS TO KNOW THE END IN ORDER TO NOT ADVANCE TOO FAR INSIDE ++
+template <typename I>
+struct UTF8Wrapper{
+	I it;
+	std::ptrdiff_t bytePos = 0;
+	std::ptrdiff_t cpPos = 0;
+
+	struct Difference{std::ptrdiff_t bytes; std::ptrdiff_t codePoints;};
+	
+	using value_type = typename I::value_type;
+	using difference_type = Difference;
+	
+	auto operator*() const { return *it; }
+	UTF8Wrapper& operator++() {
+
+		auto isContinuation = [](I it) -> bool {
+			return (*it & 0b11'000000) == 0b10'000000;
+		};
+
+		if(*it <= 0b0'1111111){
+			++it; ++bytePos; ++cpPos;
+		}
+		else if(isContinuation(it)){ // invalid, unexpected continuation character
+			++it; ++bytePos; ++cpPos;
+		}
+		else if((*it & 0b111'00000) == 0b110'00000){ // start of a two byte sequence
+			++it; ++bytePos; ++cpPos;
+			if(isContinuation(it)){ // valid two byte sequence
+				++it; ++bytePos; 
+			}
+		}
+		else if((*it & 0b1111'0000) == 0b1110'0000){ // start of a three byte sequence
+			++it; ++bytePos; ++cpPos;
+			if(isContinuation(it)){ // first two bytes valid
+				++it; ++bytePos;
+				if(isContinuation(it)){ // valid three byte sequence
+					++it; ++bytePos;
+				}
+			}
+		}
+		else if((*it & 0b11111'000) == 0b11110'000){ // start of a four byte sequence
+			++it; ++bytePos; ++cpPos;
+			if(isContinuation(it)){ // first two bytes valid
+				++it; ++bytePos;
+				if(isContinuation(it)){ // first three bytes valid
+					++it; ++bytePos;
+					if(isContinuation(it)){ // valid four byte sequence
+						++it; ++bytePos;
+					}
+				}
+			}
+		}
+		else{ // invalid byte
+			++it; ++bytePos; ++cpPos;
+		}
+		
+		return *this;
+	}
+	UTF8Wrapper operator++(int) { auto tmp = *this; ++*this; return tmp; }
+	friend bool operator==(UTF8Wrapper c, auto other) { return c.it == other; }
+	friend bool operator>(UTF8Wrapper c1, UTF8Wrapper c2) { return c1.bytePos > c2.bytePos; }
+	friend bool operator<(UTF8Wrapper c1, UTF8Wrapper c2) { return c1.bytePos < c2.bytePos; }
+	friend bool operator>=(UTF8Wrapper c1, UTF8Wrapper c2) { return c1.bytePos >= c2.bytePos; }
+	friend bool operator<=(UTF8Wrapper c1, UTF8Wrapper c2) { return c1.bytePos <= c2.bytePos; }
+	friend Difference operator-(UTF8Wrapper c1, UTF8Wrapper c2) { return {c1.bytePos-c2.bytePos, c1.cpPos-c2.cpPos}; }
+};
+```
+
+Here is why I scratched it:
+
+I'm thinking instead of breaking a leg to provide some UTF8 functionality, I will just let it work on bytes so it is utf8 agnostic. The three categories for which utf8 is relevant are: any (.), literal("abc") and range(`[a-z]`). Any now consumes one byte instead of one codepoint but mostly any is used in the context of "anything until the next `)` or `]` or `;` or whatever" which still works fine. Literal works out of the box (except it doesnt normalize but I cant be bothered). Range is the only thing that would really need unicode but it is mostly used for identifiers as in `[a-z]`. Constructing XID_Start/XID_Continue with ranges is unimaginable. I will just say an identifier starts with `[a-z]/[A-Z]/_/[0b11000000-0b11011111]` etc and similar for the continue and just allow too much there.
+
+The only problem is that I won't consider unicode line breaks and multibyte characters when computing row:column in error reports... Maybe I can write a custom little parser on top of my combinator in order to consume utf8 properly to compute line:column once an error happened.
 
 # Done
 

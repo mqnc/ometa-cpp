@@ -9,7 +9,7 @@
 // but we must also be able to pipe things into it:
 //
 // pred := {? true}; // unbound use - we feed empty into it
-// paramPred := a pred; // now bound - a's value is piped into it
+// paramPred := a => pred; // now bound - a's value is piped into it
 
 namespace ometa {
 
