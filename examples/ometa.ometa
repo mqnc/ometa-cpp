@@ -238,8 +238,19 @@ int main(int argc, char* argv[]) {
 		return EXIT_SUCCESS;
 	}
 	else if (result.hasError()) {
-		std::cout << "error at " << result.getErrorPosition()
-			<< ": " << result.getErrorMessage() << "\n";
+		auto src = ometa::wrapSource(code);
+		auto errorIt = result.getErrorIterator();
+		auto errorPos = ometa::findErrorPosition(src, errorIt);
+		std::cout << inputPath << ":" << errorPos.line << ":" << errorPos.column << ": "
+			<< ometa::red << "error: " << ometa::reset << result.getErrorMessage() << "\n" << ometa::green;
+		for (auto it = errorPos.lineStart; it != errorIt; it++){
+			std::cout << *it;
+		}
+		std::cout << ometa::red << "^" << ometa::yellow;
+		for (auto it = errorIt; *it != '\r' && *it != '\n' && it != src.end(); it++){
+			std::cout << *it;
+		}
+		std::cout << ometa::reset << "\n";
 		return EXIT_FAILURE;
 	}
 	else {

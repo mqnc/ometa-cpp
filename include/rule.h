@@ -27,10 +27,10 @@ public:
 		auto childResult = child.parseOn(src, ctx);
 		using ResultType = decltype(childResult);
 
-		if (childResult.hasError() && childResult.getErrorPosition() > src.begin()){
+		if (childResult.hasError() && childResult.getErrorIterator() > src.begin()){
 			return childResult;
 		}
-		else if (childResult.hasError() && childResult.getErrorPosition() == src.begin()){
+		else if (childResult.hasError() && childResult.getErrorIterator() == src.begin()){
 			return ResultType{
 				childResult.match,
 				error(std::string("expected ") + std::string(Tag::name()), src.begin())

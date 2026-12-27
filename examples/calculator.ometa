@@ -57,7 +57,7 @@ int main(int argc, char* argv[]) {
 		return EXIT_SUCCESS;
 	}
 	else if (result.hasError()) {
-		std::cout << "error at " << result.getErrorPosition()
+		std::cout << "error at " << result.getErrorIterator()
 			<< ": " << result.getErrorMessage() << "\n";
 		return EXIT_FAILURE;
 	}

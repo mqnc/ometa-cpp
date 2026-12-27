@@ -65,7 +65,7 @@ void log(
 			return true;
 		}
 		else {
-			std::cout << blue << "␃" << reset;
+			std::cout << blue << "$" << reset;
 			return false;
 		}
 	};
