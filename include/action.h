@@ -9,7 +9,8 @@
 // An action must be a working Parser on its own
 // but we must also be able to pipe things into it:
 //
-// act := {...}; // unbound use - we feed an empty into it
+// act := {...}; // unbound use - a stub epsilon parser always succeeds
+// and feeds ignore into the action
 // paramAct := a => act; // now bound - a's value is piped into it
 
 namespace ometa {
@@ -57,7 +58,7 @@ auto action(T child, UnboundAction<A, FDiscarded> act) {
 
 template <typename A>
 auto action(A fn) {
-	return action<Binding::unbound>(stub(), UnboundAction{fn, empty});
+	return action<Binding::unbound>(stub(), UnboundAction{fn, ignore});
 }
 
 template <DerivedFromParser T, typename A, typename F>

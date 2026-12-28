@@ -4,11 +4,13 @@
 #include "rule.h"
 #include "logger.h"
 #include "binding.h"
+#include "ignore.h"
 
 // A predicate must be a working Parser on its own
 // but we must also be able to pipe things into it:
 //
-// pred := {? true}; // unbound use - we feed empty into it
+// pred := {? true}; // unbound use - a stub epsilon parser always succeeds
+// and feeds ignore into the predicate
 // paramPred := a => pred; // now bound - a's value is piped into it
 
 namespace ometa {
@@ -54,7 +56,7 @@ auto predicate(T child, UnboundPredicate<P, FDiscarded> pred) {
 
 template <typename P>
 auto predicate(P fn) {
-	return predicate<Binding::unbound>(stub(), UnboundPredicate{fn, empty});
+	return predicate<Binding::unbound>(stub(), UnboundPredicate{fn, ignore});
 }
 
 template <DerivedFromParser T, typename P, typename F>

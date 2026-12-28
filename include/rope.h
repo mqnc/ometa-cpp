@@ -1,6 +1,5 @@
 #pragma once
 
-#include "empty.h"
 #include <variant>
 #include <memory>
 #include <array>
@@ -22,6 +21,7 @@ class Rope {
 
 	struct Children{Rope<T> left; Rope<T> right;};
 
+	class Empty{};
 	using Node = const std::variant<Empty, Leaf, Children>;
 	using NodePtr = std::shared_ptr<Node>;
 	NodePtr node;

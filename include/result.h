@@ -6,7 +6,6 @@
 #include <variant>
 
 #include "source.h"
-#include "empty.h"
 #include "tag.h"
 
 namespace ometa {

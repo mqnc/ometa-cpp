@@ -8,7 +8,6 @@
 #include <tuple>
 #include <limits.h>
 #include "tag.h"
-#include "empty.h"
 
 // This macro requires that Context member types have an overloaded assignment
 // operator that can distinguish between regular assignment and backup
@@ -72,9 +71,11 @@ public:
 		return value;
 	}
 
-	ContextBackup<Empty> backup() const { return ContextBackup{empty}; }
+	class NoValue{};
+
+	ContextBackup<NoValue> backup() const { return ContextBackup<NoValue>{}; }
 	
-	PersistentContextValue& operator=(ContextBackup<Empty>) {}
+	PersistentContextValue& operator=(ContextBackup<NoValue>) {}
 };
 
 // Simple ContextValue that copies itself as backup, use for small types.

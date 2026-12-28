@@ -2,7 +2,6 @@
 
 #include <memory>
 #include "parser.h"
-#include "empty.h"
 #include "context.h"
 
 namespace ometa{
