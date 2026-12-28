@@ -13,7 +13,7 @@ My last action was to refactor the source type. It is now a std::ranges::subrang
 Expression := A | B | C | Error("Expected Expression") or something.
 
 * I can also have some Meta class on each Parser instead of just a tag containing log thresholds and rule name
-* needs error handling and line+column tracking
+* unit tests for error handling
 
 ### Misc
 
@@ -263,6 +263,7 @@ This doesn't work if checkA can't handle `ignore` as input argument. The first l
 I already tried making the `Predicate` class not inheriting from `Parser` but implicitly casting to one but this cast doesn't always happen. We can't call a `parse` method on it for instance.
 
 `defer` to the rescue! I already only saw syntactically hideous solutions to this misery, when I clutched to the last straw: When we call the predicate lambda in the predicate parser, we run its argument (`ignore`) through a template that also requires the type of the source code as a template argument. This way, the thing doesn't get instantiated if the source type is not known, which only becomes known when the whole predicate parser is actually put into action without arguments.
+UPDATE: defer has become implicit by not directly feeding ignore but feeding the result of a stub epsilon child parser.
 
 In order to simplify the horrible wrapper overloads for predicates and actions and make them reusable for further wrappers instead of causing combinatoric explosion, I've now given wrappers >= and > operators that unwrap and forward. This means:
 

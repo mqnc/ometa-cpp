@@ -3,14 +3,13 @@
 #include "parser.h"
 #include "rule.h"
 #include "logger.h"
-#include "binding.h"
-#include "ignore.h"
+#include "epsilon.h"
 
 // A predicate must be a working Parser on its own
 // but we must also be able to pipe things into it:
 //
-// pred := {? true}; // unbound use - a stub epsilon parser always succeeds
-// and feeds ignore into the predicate
+// pred := {? true}; // unbound use - bound to a stub epsilon parser
+// that always succeeds and feeds an ignore into the predicate
 // paramPred := a => pred; // now bound - a's value is piped into it
 
 namespace ometa {
@@ -28,40 +27,35 @@ struct UnboundPredicate: public Parser<UNBOUND_PREDICATE, F> {
 	{}
 };
 
-template <Binding bind, DerivedFromParser T, typename P, typename FDiscarded>
-auto predicate(T child, UnboundPredicate<P, FDiscarded> pred) {
+template <typename P>
+auto makePredicateParseFn(P fn) {
+	return [fn](auto child) {
+		return [child, fn]<Source TSource>(TSource src, auto& ctx) {
+			auto result = child.parseOn(src, ctx);
 
-	auto parseFn = [child, pred]<Source TSource>
-		(
-			TSource src,
-			auto& ctx
-		) {
-
-			auto childResult = child.parseOn(src, ctx);
-
-			return childResult.isMatch() && pred.fn(childResult.getValue(), ctx)
-				? childResult
-				: not childResult.isMatch()
-					? childResult.errorInfo
+			return result.isMatch() && fn(result.getValue(), ctx)
+				? result
+				: !result.isMatch()
+					? result.errorInfo
 					: error("semantic predicate failed", src.begin());
 		};
-
-	if constexpr(bind == Binding::bound){
-		return parser<PREDICATE>(parseFn);
-	}
-	else{
-		return UnboundPredicate(pred.fn, parseFn);
-	}
+	};
 }
 
 template <typename P>
-auto predicate(P fn) {
-	return predicate<Binding::unbound>(stub(), UnboundPredicate{fn, ignore});
+auto predicate(P fn) { // unbound
+	auto parseFn = makePredicateParseFn(fn)(epsilon());
+	return UnboundPredicate{fn, parseFn};
+}
+
+template <DerivedFromParser T, typename P>
+auto predicate(T child, P pred) { // bind to child
+	return parser<PREDICATE>(makePredicateParseFn(pred.fn)(child));
 }
 
 template <DerivedFromParser T, typename P, typename F>
 auto operator>=(T parser, UnboundPredicate<P, F> pred) {
-	return predicate<Binding::bound>(parser, pred);
+	return predicate(parser, pred);
 }
 
 }
