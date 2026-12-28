@@ -56,14 +56,12 @@ int main(int argc, char* argv[]) {
 		std::cout << argv[1] << "=" << result.getValue() << "\n";
 		return EXIT_SUCCESS;
 	}
-	else if (result.hasError()) {
-		std::cout << "error at " << result.getErrorIterator()
-			<< ": " << result.getErrorMessage() << "\n";
-		return EXIT_FAILURE;
-	}
 	else {
-		std::cout << "parse failed without error information\n";
+		std::cout << "error: " << result.getErrorMessage() << "\n";
+		for (int i = 0; argv[1][i] != '\0'; i++) { std::cout << argv[1][i]; }
+		std::cout << "\n";
+		for (int i = 0; i<result.getErrorPosition(); i++){ std::cout << " "; }
+		std::cout << "^\n";
 		return EXIT_FAILURE;
 	}
-
 }

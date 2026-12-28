@@ -175,24 +175,19 @@ int main(int argc, char* argv[]) {
 		ometa::writeFile(outputPath, result.getValue());
 		return EXIT_SUCCESS;
 	}
-	else if (result.hasError()) {
-		auto src = ometa::wrapSource(code);
-		auto errorIt = result.getErrorIterator();
-		auto errorPos = ometa::findErrorPosition(src, errorIt);
-		std::cout << inputPath << ":" << errorPos.line << ":" << errorPos.column << ": "
+	else {
+		auto errorPosition = result.getErrorPosition();
+		auto linCol = ometa::findLineColumn(code, errorPosition);
+		std::cout << inputPath << ":" << linCol.line << ":" << linCol.column << ": "
 			<< ometa::red << "error: " << ometa::reset << result.getErrorMessage() << "\n" << ometa::green;
-		for (auto it = errorPos.lineStart; it != errorIt; it++){
-			std::cout << *it;
+		for (ptrdiff_t i = linCol.lineStartPosition; i<errorPosition; i++){
+			std::cout << code[i];
 		}
 		std::cout << ometa::red << "^" << ometa::yellow;
-		for (auto it = errorIt; *it != '\r' && *it != '\n' && it != src.end(); it++){
-			std::cout << *it;
+		for (ptrdiff_t i = errorPosition; i < code.size() && code[i] != '\n' && code[i] != '\r'; i++){
+			std::cout << code[i];
 		}
 		std::cout << ometa::reset << "\n";
-		return EXIT_FAILURE;
-	}
-	else {
-		std::cout << "parse failed without error information\n";
 		return EXIT_FAILURE;
 	}
 }

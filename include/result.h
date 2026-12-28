@@ -3,7 +3,7 @@
 #include <ostream>
 #include <optional>
 #include <ranges>
-#include <cassert>
+#include <variant>
 
 #include "source.h"
 #include "empty.h"
@@ -12,34 +12,35 @@
 namespace ometa {
 
 template <typename TValue, Source TSource>
-struct Match {
+struct IntermediateMatch {
 	TValue value;
 	TSource after;
 };
 
-template <typename TIter>
+template <typename TPos>
 struct ErrorInfo {
 	std::string message;
-	TIter position;
+	TPos position;
 };
 
 inline const auto noMatch = std::nullopt;
 inline const auto noError = std::nullopt;
 
-template <typename TValue, Source TSource>
-struct Result{
+template <typename TValue_, Source TSource>
+struct IntermediateResult{
 	using TSourceIterator = std::ranges::iterator_t<TSource>;
+	using TValue = TValue_;
 
-	std::optional<Match<TValue, TSource>> match;
+	std::optional<IntermediateMatch<TValue, TSource>> match;
 	std::optional<ErrorInfo<TSourceIterator>> errorInfo;
 	
-	Result(std::optional<Match<TValue, TSource>> match, std::optional<ErrorInfo<TSourceIterator>> errorInfo):
+	IntermediateResult(std::optional<IntermediateMatch<TValue, TSource>> match, std::optional<ErrorInfo<TSourceIterator>> errorInfo):
 		match{match}, errorInfo{errorInfo} {}
 		
-	Result(std::optional<Match<TValue, TSource>> match):
+	IntermediateResult(std::optional<IntermediateMatch<TValue, TSource>> match):
 		match{match}, errorInfo{noError} {}
 
-	Result(std::optional<ErrorInfo<TSourceIterator>> errorInfo):
+	IntermediateResult(std::optional<ErrorInfo<TSourceIterator>> errorInfo):
 		match{noMatch}, errorInfo{errorInfo} {}
 
 	bool isMatch() const {return match.has_value();}
@@ -53,44 +54,63 @@ struct Result{
 };
 
 template <typename TValue, typename TSource>
-Result<TValue, TSource> match(TValue value, TSource after){
-	return Result<TValue, TSource>(Match<TValue, TSource>{value, after}, noError);
+IntermediateResult<TValue, TSource> match(TValue value, TSource after){
+	return IntermediateResult<TValue, TSource>(IntermediateMatch<TValue, TSource>{value, after}, noError);
 }
 
-template <typename TValue, typename TSource, typename TIter>
-Result<TValue, TSource> match(TValue value, TSource after, std::optional<ErrorInfo<TIter>> errorInfo){
-	return Result<TValue, TSource>(Match<TValue, TSource>{value, after}, errorInfo);
+template <typename TValue, typename TSource, typename TPos>
+IntermediateResult<TValue, TSource> match(TValue value, TSource after, std::optional<ErrorInfo<TPos>> errorInfo){
+	return IntermediateResult<TValue, TSource>(IntermediateMatch<TValue, TSource>{value, after}, errorInfo);
 }
 
-template <typename TIter>
-std::optional<ErrorInfo<TIter>> error(const std::string& message, TIter position){
-	return ErrorInfo<TIter>{message,  position};
+template <typename TPos>
+std::optional<ErrorInfo<TPos>> error(const std::string& message, TPos position){
+	return ErrorInfo<TPos>{message,  position};
 }
 
-template <typename TIter>
-std::optional<ErrorInfo<TIter>> combineErrors(std::optional<ErrorInfo<TIter>> error1, std::optional<ErrorInfo<TIter>> error2){
+template <typename TPos>
+std::optional<ErrorInfo<TPos>> combineErrors(std::optional<ErrorInfo<TPos>> error1, std::optional<ErrorInfo<TPos>> error2){
 	if(!error1.has_value()){return error2;}
 	if(!error2.has_value()){return error1;}
 	if(error1->position > error2->position){return error1;}
 	if(error2->position > error1->position){return error2;}
-	return ErrorInfo<TIter>{error1->message + " or " + error2->message, error1->position};
+	return ErrorInfo<TPos>{error1->message + " or " + error2->message, error1->position};
 }
 
-template <Source TSource>
-struct SourcePosition{
-	size_t offset;
-	size_t line;
-	size_t column;
-	std::ranges::iterator_t<TSource> lineStart;
+template <typename TValue>
+struct Match{
+	TValue value;
+	std::ptrdiff_t consumed;
 };
 
-template <Source TSource>
-inline SourcePosition<TSource> findErrorPosition(TSource src, std::ranges::iterator_t<TSource> errorIterator) {
+template <typename TValue>
+class Result{
+public:
+	const std::variant<Match<TValue>, ErrorInfo<std::ptrdiff_t>> data;
 
-	SourcePosition<TSource> pos{0, 1, 1, src.begin()};
+	bool isMatch() const {return std::holds_alternative<Match<TValue>>(data);}
+	const TValue& getValue() const {return std::get<Match<TValue>>(data).value;}
+	std::ptrdiff_t getComsumed() const {return std::get<Match<TValue>>(data).consumed;}
+	const std::string& getErrorMessage() const {return std::get<ErrorInfo<std::ptrdiff_t>>(data).message;}
+	std::ptrdiff_t getErrorPosition() const {return std::get<ErrorInfo<std::ptrdiff_t>>(data).position;}
+
+	operator bool() const { return isMatch(); }
+};
+
+struct LineColumn{
+	size_t line;
+	size_t column;
+	size_t lineStartPosition;
+};
+
+template <typename TSource>
+inline LineColumn findLineColumn(TSource src, size_t position) {
+
 	auto it = src.begin();
+	size_t cursor = 0;
+	LineColumn result{1, 1, 1};
 
-	while(it != errorIterator && it != src.end()) {
+	while(cursor < position && it != src.end()) {
 
 		auto next = std::next(it);
 		bool newLine =
@@ -98,21 +118,19 @@ inline SourcePosition<TSource> findErrorPosition(TSource src, std::ranges::itera
 			|| (*it == '\r' && (next == src.end() || *next != '\n'));
 
 		++it;
-		++pos.offset;
+		++cursor;
 
 		if(newLine){
-			++pos.line;
-			pos.column = 1;
-			pos.lineStart = it;
+			++result.line;
+			result.column = 1;
+			result.lineStartPosition = cursor;
 		}
 		else{
-			pos.column++;
+			result.column++;
 		}
 
 	}
-	assert(it == errorIterator);
-
-	return pos;
+	return result;
 }
 
 }

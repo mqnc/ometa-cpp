@@ -92,7 +92,23 @@ public:
 
 	template <typename TCtx>
 	auto parse(const auto& source, TCtx& context) const {
-		return parseOn(wrapSource(source), context);
+		auto wrappedSource = wrapSource(source);
+		auto result = parseOn(wrappedSource, context);
+
+		using TValue = decltype(result)::TValue;
+
+		return result.isMatch() ? Result<TValue>{Match<TValue>{
+			result.getValue(),
+			result.getAfter().begin() - wrappedSource.begin()
+		}}
+		: result.hasError() ? Result<TValue>{ErrorInfo<std::ptrdiff_t>{
+			result.getErrorMessage(),
+			result.getErrorIterator() - wrappedSource.begin()
+		}}
+		: Result<TValue>{ErrorInfo<std::ptrdiff_t>{
+			"failed without error information",
+			0
+		}};
 	}
 };
 

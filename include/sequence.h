@@ -40,7 +40,7 @@ auto sequence(T1 child1, T2 child2) {
 				}
 				else{
 					return ResultType(
-						Match{
+						IntermediateMatch{
 							join(
 								result1.getValue(),
 								result2.getValue()

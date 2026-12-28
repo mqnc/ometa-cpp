@@ -40,6 +40,7 @@ Next steps would be to rewrite all the examples using all the new features (main
 * consistent concept naming scheme
 * repetition<0, 1> could return a std::optional
 * use tags in ometa grammar
+* use ++i instead of i++ everywhere
 
 ```
 binding := abc:t0 ("+" abc)*:ts;

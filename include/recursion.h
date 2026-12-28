@@ -24,8 +24,8 @@ auto recursive(){
 	using TSource = decltype(wrapSource(std::declval<TRawSource>()));
 
 	auto wrappedChild =
-		std::make_shared<std::function<Result<TValue, TSource>(TSource, TContext&)>>(
-			[](TSource src, TContext& ctx) -> Result<TValue, TSource> {
+		std::make_shared<std::function<IntermediateResult<TValue, TSource>(TSource, TContext&)>>(
+			[](TSource src, TContext& ctx) -> IntermediateResult<TValue, TSource> {
 				throw std::runtime_error("recursive parser not defined");
 			}
 		);
