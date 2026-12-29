@@ -53,9 +53,11 @@ auto lookAhead(T child) {
 					: childResult.errorInfo;
 			}
 			else{
+				std::string msg = std::is_same_v<typename decltype(child)::TTag, ANY>
+					? "expected end of input" : "forbidden continuation";
 				return not childResult.isMatch()
 					? match(ignore, src) // discard error because failure is success in neg. look ahead
-					: error("forbidden continuation", src.begin());
+					: error(msg, src.begin());
 			}
 		};
 
