@@ -19,8 +19,6 @@ Expression := A | B | C | Error("Expected Expression") or something.
 
 Next steps would be to rewrite all the examples using all the new features (mainly bindings and context) and also implement some famous parsers, mainly json, json5, lua5.3, g++ or clang ast output, write a minimal C++ formatter.
 
-* need syntax for arbitrary repetition
-* Can we unify empty and ignore? Have I tried that before?
 * TValue -> V
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
@@ -41,6 +39,9 @@ Next steps would be to rewrite all the examples using all the new features (main
 * consistent concept naming scheme
 * use tags in ometa grammar
 * use ++i instead of i++ everywhere
+* forgotten semicolon: error: expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier  didnt even expect a semicolon... need to have a way to combine and also skip whitespace expectation
+* error log todo: update/playground.ometa:1:6: error: expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier
+:=b:^0; <- should have started with a:=
 
 ```
 binding := abc:t0 ("+" abc)*:ts;

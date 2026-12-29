@@ -42,8 +42,11 @@ int main(int argc, char* argv[]) {
 
 	_ := (" " | "\t" | "\n" | comment)*;
 
-	identStart := {'A'}..{'Z'} | {'a'}..{'z'} | "_" | "::";
-	identContinue := identStart | {'0'}..{'9'};
+	digit := {'0'}..{'9'};
+	letter := {'A'}..{'Z'} | {'a'}..{'z'};
+
+	identStart := letter | "_" | "::";
+	identContinue := identStart | digit;
 	identifier := <identStart identContinue*>;
 
 	cppChar := "\\" . | .;
@@ -60,7 +63,7 @@ int main(int argc, char* argv[]) {
 	viewTreeLiteral := "`" {`\"`} viewTreeChar* "`" {`\"_rope_`} => ometa::concat;
 
 	valueReference := "$" => {`value`};
-	indexedValueReference := "$" <{'0'}..{'9'}+> => {`ometa::pick<` + $ + `>(value)`};
+	indexedValueReference := "$" <digit+> => {`ometa::pick<` + $ + `>(value)`};
 	taggedValueReference := "$" identifier => {`ometa::pick<\"` + $ + `\">(value)`};
 
 	%cppExpression : {std::string_view} -> {Snip};
@@ -160,13 +163,15 @@ int main(int argc, char* argv[]) {
 		| cut
 		| expressionWithParens;
 
-	optional := "?" => {`-`};
-	zeroOrMore := "*" => {`*`};
-	oneOrMore := "+" => {`+`};
-	repetition := optional | zeroOrMore | oneOrMore;
+	optional := "?" => {`(-`};
+	zeroOrMore := "*" => {`(*`};
+	oneOrMore := "+" => {`(+`};
+	arbitraryRepetition := ":" _ <digit+> (_ ":" _ <digit+>)? => {
+		`ometa::repetition<` + $0 + `, ` + $1.value_or($0) + `>(`
+	};
+	repetition := optional | zeroOrMore | oneOrMore | arbitraryRepetition;
 	tag := ":" _ identifier;
 
-	digit := {'0'}..{'9'};
 	debugMark := <digit digit? digit?>;
 
 	debugMarkedParser := (debugMark _)? primary
@@ -179,7 +184,7 @@ int main(int argc, char* argv[]) {
 		=> { 
 			auto result = $0;
 			if ($1) {result = `ometa::tagResult<\"` + *$1 + `\">(` + result + `)`;}
-			if ($2) {result = *$2 + result;}
+			if ($2) {result = *$2 + result + `)`;}
 			if ($3) {result = `ometa::tagResult<\"` + *$3 + `\">(` + result + `)`;}
 			return result;
 		};

@@ -150,9 +150,29 @@ int main() {
 	EXPECT(optional_1.parse("def").getValue() == "def");
 	EXPECT(not optional.parse("XXX"));
 
-	DECL_DEBUG_TAG(RULE_zeroOrOne, "zeroOrOne", true); const auto zeroOrOne = ometa::rule<RULE_zeroOrOne>(ometa::repetition<0, 1>(abc));
+	zero := abc:0;
+	EXPECT(zero.parse("abc").getValue().size() == 0);
+	zeroOrOne := abc:0:1;
 	EXPECT(zeroOrOne.parse("abcdef").getValue().size() == 1);
 	EXPECT(zeroOrOne.parse("def").getValue().size() == 0);
+	one := abc:1;
+	EXPECT(not one.parse(""));
+	EXPECT(one.parse("abc").getValue().size() == 1);
+	EXPECT(not one.parse("def"));
+	EXPECT(one.parse("abcabc").getValue().size() == 1);
+	two := abc:2;
+	EXPECT(not two.parse("abc"));
+	EXPECT(two.parse("abcabc").getValue().size() == 2);
+	EXPECT(two.parse("abcabcabc").getValue().size() == 2);
+	twoToFour := abc:2:4;
+	EXPECT(not twoToFour.parse("abc"));
+	EXPECT(twoToFour.parse("abcabc").getValue().size() == 2);
+	EXPECT(twoToFour.parse("abcabcabc").getValue().size() == 3);
+	EXPECT(twoToFour.parse("abcabcabcabc").getValue().size() == 4);
+	EXPECT(twoToFour.parse("abcabcabcabcabc").getValue().size() == 4);
+	EXPECT(twoToFour.parse("abcabcabcabcabc").getValue()[3] == "abc");
+	doubleDigits := <"a">:20:30;
+	EXPECT(doubleDigits.parse("aaaaaaaaaaaaaaaaaaaaaaaaa").getValue().size() == 25);
 
 	zeroOrMore := abc* def;
 	zeroOrMore_0 := zeroOrMore => {$0};

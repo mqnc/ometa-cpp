@@ -52,7 +52,7 @@ myPeek := &thisMustFollow;
 myPoke := !thisMustNotFollow;
 
 // repetition:
-myRepetition := optional? zeroOrMore* oneOrMore+;
+myRepetition := optional? zeroOrMore* oneOrMore+ two:2 threeToFive:3:5;
 
 // string literals:
 myString := "abc \"quoted\" \\backslash \nnew line \ttab";
