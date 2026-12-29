@@ -171,16 +171,16 @@ int main(int argc, char* argv[]) {
 
 	debugMarkedParser := (debugMark _)? primary
 		=> {
-			if ($0.size() == 0){return $1;}
-			else {return `ometa::logger(\"` + $0[0] + `\", ` + $1 + `)`;}
+			if (!$0){return $1;}
+			else {return `ometa::logger(\"` + *$0 + `\", ` + $1 + `)`;}
 		};
 
 	postfixed := debugMarkedParser _ tag? _ repetition? _ tag?
 		=> { 
 			auto result = $0;
-			if ($1.size() == 1) {result = `ometa::tagResult<\"` + $1[0] + `\">(` + result + `)`;}
-			if ($2.size() == 1) {result = $2[0] + result;}
-			if ($3.size() == 1) {result = `ometa::tagResult<\"` + $3[0] + `\">(` + result + `)`;}
+			if ($1) {result = `ometa::tagResult<\"` + *$1 + `\">(` + result + `)`;}
+			if ($2) {result = *$2 + result;}
+			if ($3) {result = `ometa::tagResult<\"` + *$3 + `\">(` + result + `)`;}
 			return result;
 		};
 
@@ -199,7 +199,7 @@ int main(int argc, char* argv[]) {
 	%ruleForwardDecl := "%" _ identifier _ ":" _
 		cppExpressionBetweenBraces _ ("@" _ cppExpressionBetweenBraces _)? "->" ^^ _ cppExpressionBetweenBraces _ ";"
 		=> {
-			auto insertCtxType = $2.size() == 1 ? `, ` + $2[0] : ``;
+			auto insertCtxType = $2 ? `, ` + *$2 : ``;
 			return `DECL_DEBUG_TAG(RULE_` + $0 + `, \"` + $0 + `\", true); auto ` + $0 + ` = ometa::recursive<`
 				+ $1 + `, ` + $3 + insertCtxType + `>();`;
 		};
@@ -208,15 +208,15 @@ int main(int argc, char* argv[]) {
 		=> {
 			auto assignee = `DECL_DEBUG_TAG(RULE_` + $1 + `, \"` + $1 + `\", true); const auto ` + $1;
 			auto body = `ometa::rule<RULE_` + $1 + `>(` + $2 + `)`;
-			if ($0.size() == 0){ return assignee + ` = ` + body + `;`; }
-			else { return assignee + ` = ometa::logger(\"` + $0[0] + `\", ` + body + `);`; }
+			if (!$0){ return assignee + ` = ` + body + `;`; }
+			else { return assignee + ` = ometa::logger(\"` + *$0 + `\", ` + body + `);`; }
 		};
 
 	%ruleAssignment := (debugMark _)? "%" _ identifier _ ":=" ^^ _ expression _ ";"
 		=> {
 			auto body = `ometa::rule<RULE_` + $1 + `>(` + $2 + `)`;
-			if ($0.size() == 0){ return $1 + `.define(` + body + `);`; }
-			else{ return $1 + `.define(ometa::logger(\"` + $0[0] + `\", ` + body + `));`; }
+			if (!$0){ return $1 + `.define(` + body + `);`; }
+			else{ return $1 + `.define(ometa::logger(\"` + *$0 + `\", ` + body + `));`; }
 		};
 
 	macroParameterList := "[" _ {`auto `} identifier _

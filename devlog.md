@@ -19,6 +19,7 @@ Expression := A | B | C | Error("Expected Expression") or something.
 
 Next steps would be to rewrite all the examples using all the new features (mainly bindings and context) and also implement some famous parsers, mainly json, json5, lua5.3, g++ or clang ast output, write a minimal C++ formatter.
 
+* need syntax for arbitrary repetition
 * Can we unify empty and ignore? Have I tried that before?
 * TValue -> V
 * consistent naming with log vs debug vs verbose
@@ -38,7 +39,6 @@ Next steps would be to rewrite all the examples using all the new features (main
 * sprinkle const like a mad man
 * short explanation in every file
 * consistent concept naming scheme
-* repetition<0, 1> could return a std::optional
 * use tags in ometa grammar
 * use ++i instead of i++ everywhere
 

@@ -8,7 +8,7 @@
 namespace ometa {
 
 DECL_DEBUG_TAG(REPETITION, "(repetition)", false);
-DECL_DEBUG_TAG(OPTIONAL, "(optional)", false);
+DECL_DEBUG_TAG(ZERO_OR_ONE, "(zeroOrOne)", false);
 DECL_DEBUG_TAG(ZERO_OR_MORE, "(zeroOrMore)", false);
 DECL_DEBUG_TAG(ONE_OR_MORE, "(oneOrMore)", false);
 
@@ -65,7 +65,7 @@ auto repetition(T child) {
 		};
 
 	if constexpr(min==0 && max==1){
-		return parser<OPTIONAL>(parseFn);
+		return parser<ZERO_OR_ONE>(parseFn);
 	}
 	else if constexpr(min==0 && max==SIZE_MAX){
 		return parser<ZERO_OR_MORE>(parseFn);
@@ -78,10 +78,6 @@ auto repetition(T child) {
 	}
 }
 
-template <DerivedFromParser T>
-auto operator-(T parser) {
-	return repetition<0, 1>(parser);
-}
 template <DerivedFromParser T>
 auto operator*(T parser) {
 	return repetition<0, SIZE_MAX>(parser);

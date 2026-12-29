@@ -119,15 +119,15 @@ int main(int argc, char* argv[]) {
 	DECL_DEBUG_TAG(RULE_debugMark, "debugMark", true); const auto debugMark = ometa::rule<RULE_debugMark>(ometa::capture(digit > -digit > -digit));
 
 	DECL_DEBUG_TAG(RULE_debugMarkedParser, "debugMarkedParser", true); const auto debugMarkedParser = ometa::rule<RULE_debugMarkedParser>(-(debugMark > _) > primary >= ometa::action([](auto value, auto& context){
-			if (ometa::pick<0>(value).size() == 0){return ometa::pick<1>(value);}
-			else {return "ometa::logger(\""_rope_ + ometa::pick<0>(value)[0] + "\", "_rope_ + ometa::pick<1>(value) + ")"_rope_;}
+			if (!ometa::pick<0>(value)){return ometa::pick<1>(value);}
+			else {return "ometa::logger(\""_rope_ + *ometa::pick<0>(value) + "\", "_rope_ + ometa::pick<1>(value) + ")"_rope_;}
 		}));
 
 	DECL_DEBUG_TAG(RULE_postfixed, "postfixed", true); const auto postfixed = ometa::rule<RULE_postfixed>(debugMarkedParser > _ > -tag > _ > -repetition > _ > -tag >= ometa::action([](auto value, auto& context){ 
 			auto result = ometa::pick<0>(value);
-			if (ometa::pick<1>(value).size() == 1) {result = "ometa::tagResult<\""_rope_ + ometa::pick<1>(value)[0] + "\">("_rope_ + result + ")"_rope_;}
-			if (ometa::pick<2>(value).size() == 1) {result = ometa::pick<2>(value)[0] + result;}
-			if (ometa::pick<3>(value).size() == 1) {result = "ometa::tagResult<\""_rope_ + ometa::pick<3>(value)[0] + "\">("_rope_ + result + ")"_rope_;}
+			if (ometa::pick<1>(value)) {result = "ometa::tagResult<\""_rope_ + *ometa::pick<1>(value) + "\">("_rope_ + result + ")"_rope_;}
+			if (ometa::pick<2>(value)) {result = *ometa::pick<2>(value) + result;}
+			if (ometa::pick<3>(value)) {result = "ometa::tagResult<\""_rope_ + *ometa::pick<3>(value) + "\">("_rope_ + result + ")"_rope_;}
 			return result;
 		}));
 
@@ -142,7 +142,7 @@ int main(int argc, char* argv[]) {
 	expression.define(ometa::rule<RULE_expression>(choice));
 
 	ruleForwardDecl.define(ometa::rule<RULE_ruleForwardDecl>("%"_lit_ > _ > identifier > _ > ":"_lit_ > _ > cppExpressionBetweenBraces > _ > -("@"_lit_ > _ > cppExpressionBetweenBraces > _) > "->"_lit_ > ometa::globalCut() > _ > cppExpressionBetweenBraces > _ > ";"_lit_ >= ometa::action([](auto value, auto& context){
-			auto insertCtxType = ometa::pick<2>(value).size() == 1 ? ", "_rope_ + ometa::pick<2>(value)[0] : ""_rope_;
+			auto insertCtxType = ometa::pick<2>(value) ? ", "_rope_ + *ometa::pick<2>(value) : ""_rope_;
 			return "DECL_DEBUG_TAG(RULE_"_rope_ + ometa::pick<0>(value) + ", \""_rope_ + ometa::pick<0>(value) + "\", true); auto "_rope_ + ometa::pick<0>(value) + " = ometa::recursive<"_rope_
 				+ ometa::pick<1>(value) + ", "_rope_ + ometa::pick<3>(value) + insertCtxType + ">();"_rope_;
 		})));
@@ -150,14 +150,14 @@ int main(int argc, char* argv[]) {
 	ruleDefinition.define(ometa::rule<RULE_ruleDefinition>(-(debugMark > _) > identifier > _ > ":="_lit_ > ometa::globalCut() > _ > expression > _ > ";"_lit_ >= ometa::action([](auto value, auto& context){
 			auto assignee = "DECL_DEBUG_TAG(RULE_"_rope_ + ometa::pick<1>(value) + ", \""_rope_ + ometa::pick<1>(value) + "\", true); const auto "_rope_ + ometa::pick<1>(value);
 			auto body = "ometa::rule<RULE_"_rope_ + ometa::pick<1>(value) + ">("_rope_ + ometa::pick<2>(value) + ")"_rope_;
-			if (ometa::pick<0>(value).size() == 0){ return assignee + " = "_rope_ + body + ";"_rope_; }
-			else { return assignee + " = ometa::logger(\""_rope_ + ometa::pick<0>(value)[0] + "\", "_rope_ + body + ");"_rope_; }
+			if (!ometa::pick<0>(value)){ return assignee + " = "_rope_ + body + ";"_rope_; }
+			else { return assignee + " = ometa::logger(\""_rope_ + *ometa::pick<0>(value) + "\", "_rope_ + body + ");"_rope_; }
 		})));
 
 	ruleAssignment.define(ometa::rule<RULE_ruleAssignment>(-(debugMark > _) > "%"_lit_ > _ > identifier > _ > ":="_lit_ > ometa::globalCut() > _ > expression > _ > ";"_lit_ >= ometa::action([](auto value, auto& context){
 			auto body = "ometa::rule<RULE_"_rope_ + ometa::pick<1>(value) + ">("_rope_ + ometa::pick<2>(value) + ")"_rope_;
-			if (ometa::pick<0>(value).size() == 0){ return ometa::pick<1>(value) + ".define("_rope_ + body + ");"_rope_; }
-			else{ return ometa::pick<1>(value) + ".define(ometa::logger(\""_rope_ + ometa::pick<0>(value)[0] + "\", "_rope_ + body + "));"_rope_; }
+			if (!ometa::pick<0>(value)){ return ometa::pick<1>(value) + ".define("_rope_ + body + ");"_rope_; }
+			else{ return ometa::pick<1>(value) + ".define(ometa::logger(\""_rope_ + *ometa::pick<0>(value) + "\", "_rope_ + body + "));"_rope_; }
 		})));
 
 	DECL_DEBUG_TAG(RULE_macroParameterList, "macroParameterList", true); const auto macroParameterList = ometa::rule<RULE_macroParameterList>("["_lit_ > _ > ometa::action([](auto value, auto& context){return "auto "_rope_;}) > identifier > _ > *(","_lit_ > _ > identifier >= ometa::action([](auto value, auto& context){return ", auto "_rope_ + value;})) > _ > "]"_lit_ >= ometa::concat);

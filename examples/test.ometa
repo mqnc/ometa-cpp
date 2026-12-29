@@ -142,13 +142,17 @@ int main() {
 	optional_0 := optional => {$0};
 	optional_1 := optional => {$1};
 	EXPECT(optional.parse("abcdef"));
-	EXPECT(optional_0.parse("abcdef").getValue().size() == 1);
-	EXPECT(optional_0.parse("abcdef").getValue()[0] == "abc");
+	EXPECT(optional_0.parse("abcdef").getValue().has_value());
+	EXPECT(optional_0.parse("abcdef").getValue().value() == "abc");
 	EXPECT(optional_1.parse("abcdef").getValue() == "def");
 	EXPECT(optional.parse("def"));
-	EXPECT(optional_0.parse("def").getValue().size() == 0);
+	EXPECT(optional_0.parse("def").getValue().has_value() == false);
 	EXPECT(optional_1.parse("def").getValue() == "def");
 	EXPECT(not optional.parse("XXX"));
+
+	DECL_DEBUG_TAG(RULE_zeroOrOne, "zeroOrOne", true); const auto zeroOrOne = ometa::rule<RULE_zeroOrOne>(ometa::repetition<0, 1>(abc));
+	EXPECT(zeroOrOne.parse("abcdef").getValue().size() == 1);
+	EXPECT(zeroOrOne.parse("def").getValue().size() == 0);
 
 	zeroOrMore := abc* def;
 	zeroOrMore_0 := zeroOrMore => {$0};

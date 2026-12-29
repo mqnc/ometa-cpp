@@ -5,6 +5,7 @@
 #include "any.h"
 #include "literal.h"
 #include "range.h"
+#include "optional.h"
 #include "repetition.h"
 #include "lookahead.h"
 #include "sequence.h"
