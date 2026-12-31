@@ -1,32 +1,19 @@
 
 # DevLog
 
-I'm gonna write down my trains of thought here so once this project is super famous, people can understand certain decisions. Also so I can understand certain decisions once I pick the project back up after five years of losing interest. The individual thought trains are chronological within themselves but it can happen that a decision that is noted in the middle of one train overthrows a final decision of another train somewhere else (below or above) in the document. So the readme and the test should be the reference. 
+I'm gonna write down my trains of thought here so once this project is super famous, people can understand certain decisions. Also so I can understand certain decisions once I pick the project back up after five years of losing interest. The individual thought trains are mostly chronological within themselves but it can happen that a decision that is noted in the middle of one train overthrows a final decision of another train somewhere else (below or above) in the document. So the readme and the test should be the reference. 
 
 ## ToDo
 
-### Most Pressing
-
-I also need to not print everything after the iterator and have some nicer error reports but that will come with the line:column implementation.
-
-My last action was to refactor the source type. It is now a std::ranges::subrange where begin gets a Counter wrapper if it cant count position on its own. Aim is to facilitate deepest error report where we need to know how far we are in the code and also compare iterators for depth. MaybeMatch will not be std::optional, it will be `variant<value, error>`. See the master thesis of Bryan Ford. My plan for UTF8 is to ignore how complicated it is during normal parsing. Then when an error happens, we get an iterator for it and just iterate there again from the start, counting UTF8 characters and new lines to report line and column. I also want to implement the cut operator and manual error throws like
-Expression := A | B | C | Error("Expected Expression") or something.
-
-* I can also have some Meta class on each Parser instead of just a tag containing log thresholds and rule name
-* unit tests for error handling
-
-### Misc
-
 Next steps would be to rewrite all the examples using all the new features (mainly bindings and context) and also implement some famous parsers, mainly json, json5, lua5.3, g++ or clang ast output, write a minimal C++ formatter.
 
-* TValue -> V
+* unit tests for error handling
+* TValue -> V (?)
 * consistent naming with log vs debug vs verbose
 * see if recursion is properly log-wrapped
 * dislike: postfixed := primary _ tag? _ repetition? _ tag?
 * preserve whitespaces
 * prettify debug log
-* error handling
-* maybe propagate an ignore_value flag (or maybe not, we might want the side effects)
 * do some projects like a lua, clang and json5 parser, note errors and catch them with awesome eigen error reports
 * memoize (aka packrat parsing); however, need to be aware that context can change parsing result
 * parse and summarize clang error output
@@ -42,6 +29,7 @@ Next steps would be to rewrite all the examples using all the new features (main
 * forgotten semicolon: error: expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier  didnt even expect a semicolon... need to have a way to combine and also skip whitespace expectation
 * error log todo: update/playground.ometa:1:6: error: expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier
 :=b:^0; <- should have started with a:=
+* extra persistent value type in context unnecessary, can just not list it in BACKTRACKING macro
 
 ```
 binding := abc:t0 ("+" abc)*:ts;
@@ -793,8 +781,15 @@ Inner overrides outer.
 
 recursion, actions and predicates also need to be able to deal with rule(log(standalone)) :/ maybe I find a better way -> done, works for now, ugly
 
+### Source Type Refactory and Error Handling
+
+I refactored the source type. It is now a std::ranges::subrange where begin gets a Counter wrapper if it can't count position on its own. Aim is to facilitate deepest error report where we need to know how far we are in the code and also compare iterators for depth. MaybeMatch will not be std::optional, it will be `variant<value, error>`. See the master thesis of Bryan Ford. My plan for UTF8 is to ignore how complicated it is during normal parsing. Then when an error happens, we get an iterator for it and just iterate there again from the start, counting UTF8 characters and new lines to report line and column. I also want to implement the cut operator and manual error throws like
+Expression := A | B | C | Error("Expected Expression") or something. EDIT: actually variant doesn't work since value and error are both required simultaneously. Anyway, all solved and implemented.
+
 ### Misc
 
 * the rewrapping of logging rules of predicates and actions is unacceptably ugly -> done, still rewrapping but no longer as ugly
 
 * use unique_ptr in Rope -> no, that would mean move semantics in operator+ and all kinds of footguns. Lets give the user the comfort of a shared_ptr.
+
+* maybe propagate an ignore_value flag (or maybe not, we might want the side effects) -> rather not, we probably want the side effects and it only inflates the project
