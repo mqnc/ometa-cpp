@@ -185,6 +185,20 @@ auto operator+(const char* lhs, const Rope<std::string_view>& rhs) {
 }
 
 template <typename T>
+auto operator*(int n, const Rope<T>& rhs) {
+	auto result = Rope<T>{};
+	for(int i=0; i<n; ++i){
+		result = result + rhs;
+	}
+	return result;
+}
+
+template <typename T>
+auto operator*(const Rope<T>& lhs, int n) {
+	return n*lhs;
+}
+
+template <typename T>
 std::ostream& operator<<(std::ostream& os, const Rope<T>& rope) {
 	for (const auto& elem: rope){
 		os << elem;
