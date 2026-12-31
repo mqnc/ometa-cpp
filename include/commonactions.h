@@ -32,6 +32,10 @@ inline auto concatImpl(T value) {
 		}
 		return temp;
 	}
+	else if constexpr (OptionalType<T>) {
+		using V = typename T::value_type;
+		return concatImpl(value ? *value : V{});
+	}
 	else {
 		return value;
 	}

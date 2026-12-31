@@ -11,6 +11,11 @@ namespace ometa {
 
 DECL_DEBUG_TAG(OPTIONAL, "(optional)", false);
 
+template <typename T>
+concept OptionalType = requires {
+	requires std::same_as<T, std::optional<typename T::value_type>>;
+};
+
 template <DerivedFromParser T>
 auto optional(T child) {
 
