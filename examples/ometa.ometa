@@ -71,7 +71,8 @@ int main(int argc, char* argv[]) {
 	cppExpressionWithBrackets := "[" cppExpression "]" => {`[` + $ + `]`};
 	cppExpressionBetweenBraces := "{" cppExpression "}";
 	cppExpressionWithBraces := cppExpressionBetweenBraces => {`{` + $ + `}`};
-	predicatecppExpression := "{" _ "?" cppExpression "}";
+	predicateCppExpression := "{" _ "?" cppExpression "}";
+	dynamicLiteralCppExpression := "{" _ "=" cppExpression "}";
 
 	contextReference := "@" identifier => {`context.` + $};
 
@@ -95,6 +96,7 @@ int main(int argc, char* argv[]) {
 	cppCodeBetweenBraces := "{" cppCode "}";
 	cppCodeWithBraces := cppCodeBetweenBraces => {`{` + $ + `}`};
 	predicateCppCode := "{" _ "?" cppCode "}";
+	dynamicLiteralCppCode := "{" _ "=" cppCode "}";
 
 	%ruleForwardDecl : {std::string_view} -> {Snip};
 	%ruleDefinition : {std::string_view} -> {Snip};
@@ -134,11 +136,14 @@ int main(int argc, char* argv[]) {
 	capture := "<" _ expression _ ">" => {`ometa::capture(` + $ + `)`};
 
 	action :=
-		cppExpressionBetweenBraces => {`ometa::action([](auto value, auto& context){return ` + $ + `;})`}
-		| cppCodeBetweenBraces => {`ometa::action([](auto value, auto& context){` + $ + `})`};
+		cppExpressionBetweenBraces => {`ometa::action([&](auto value, auto& context){return ` + $ + `;})`}
+		| cppCodeBetweenBraces => {`ometa::action([&](auto value, auto& context){` + $ + `})`};
 	predicate :=
-		predicatecppExpression => {`ometa::predicate([](auto value, auto& context){return ` + $ + `;})`}
-		| predicateCppCode => {`ometa::predicate([](auto value, auto& context){` + $ + `})`};
+		predicateCppExpression => {`ometa::predicate([&](auto value, auto& context){return ` + $ + `;})`}
+		| predicateCppCode => {`ometa::predicate([&](auto value, auto& context){` + $ + `})`};
+	dynamicLiteral :=
+		dynamicLiteralCppExpression => {`ometa::literal([&](auto& context){return ` + $ + `;})`}
+		| dynamicLiteralCppCode => {`ometa::literal([&](auto& context){` + $ + `})`};
 
 	parametricPredicateOrAction := "=>" {` >= `} _ (predicate | action | identifier) => ometa::concat;
 
@@ -159,6 +164,7 @@ int main(int argc, char* argv[]) {
 		| range
 		| capture
 		| predicate
+		| dynamicLiteral
 		| action
 		| cut
 		| expressionWithParens;

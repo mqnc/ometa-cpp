@@ -57,6 +57,9 @@ myRepetition := optional? zeroOrMore* oneOrMore+ two:2 threeToFive:3:5;
 // string literals:
 myString := "abc \"quoted\" \\backslash \nnew line \ttab";
 
+// dynamic literals, evaluated at every invocation:
+dynamicLiteral := {=argv[1]};
+
 // ranges:
 myRange := {'A'}..{'Z'};
 
