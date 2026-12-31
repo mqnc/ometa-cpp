@@ -1,0 +1,105 @@
+// non-intrusive C++ formatter that only touches indentation and some spacing, never line breaks
+
+#include "ometa.h"
+
+#include <cassert>
+#include <iostream>
+#include <fstream>
+#include <cmath>
+#include <string>
+#include <ctime>
+
+using Snip = decltype(`snip`);
+
+int main(int argc, char* argv[]) {
+
+	char* inputPath;
+	char* outputPath;
+
+	struct Context: public ometa::DefaultContext{
+		ometa::ContextValue<int> indent;
+		Snip delim; // remember delimiter in raw string literals
+		OMETA_BACKTRACKING_FIELDS(indent)
+	};
+	Context context;
+
+	if(argc == 3){
+		inputPath = argv[1];
+		outputPath = argv[2];
+	}
+	else{
+		std::cout << "usage: " << argv[0] << " INPUT_FILE OUTPUT_FILE\n";
+		return EXIT_FAILURE;
+	}
+
+	br := "\r\n" | "\r" | "\n";
+
+	ws := (" " | "\t" | "\v" | "\f")*;
+	N := ws => {``}; // no space here
+	S := ws => {` `}; // insert space here
+	_ := <ws> => {$.size() == 0? ``:` `}; // 0 or 1 space depending on what was there
+
+	sChar := "\\" . | .;
+	dChar := !(" " | "(" | ")" | "\\" | "\t" | "\v" | "\f" | br) .;
+
+	characterLiteral := <"'" (!"'" sChar)* "'">;
+	stringLiteral := <"\"" (!"\"" sChar)* "\"">;
+
+	openingDelimiter := <dChar*> => {@delim=$; return $;}; // store delimiter in context
+	closingDelimiter := <{=@delim}>; // match delimiter from context
+	rawStringLiteral :=
+		<"R\"" openingDelimiter "("
+		(!(")" closingDelimiter) .)*
+		")" closingDelimiter "\"">;
+
+	literal :=
+		characterLiteral
+		| stringLiteral
+		| rawStringLiteral;
+
+	indent := {@indent = *@indent+1; return ometa::ignore;};
+	outdent := {@indent = *@indent-1; return ometa::ignore;};
+
+	%construct : {std::string_view} @ {Context} -> {Snip};
+	code := (construct (_ construct)*)? => ometa::concat;
+	braced := <"{"> indent N code N <"}"> outdent => ometa::concat;
+	parenthesized := <"("> indent N code N <")"> outdent => ometa::concat;
+	bracketed := <"["> indent N code N <"]"> outdent => ometa::concat;
+
+	formattedBr := <br> N {`\t` * *@indent} => ometa::concat;
+
+	comment := <"/*" (!"*/" .)* "*/">
+		| <"//" (!br .)*> formattedBr => ometa::concat;
+
+	%construct :=
+		braced
+		| parenthesized
+		| bracketed
+		| literal
+		| comment
+		| formattedBr
+		| !("}" | ")" | "]") <.>;
+
+	auto input = ometa::readFile(inputPath);
+
+	auto result = code.parse(input, context);
+	if (result.isMatch()) {
+		ometa::writeFile(outputPath, result.getValue());
+		return EXIT_SUCCESS;
+	}
+	else {
+		auto errorPosition = result.getErrorPosition();
+		auto linCol = ometa::findLineColumn(input, errorPosition);
+		std::cout << inputPath << ":" << linCol.line << ":" << linCol.column << ": "
+			<< ometa::red << "error: " << ometa::reset << result.getErrorMessage() << "\n" << ometa::green;
+		for (ptrdiff_t i = linCol.lineStartPosition; i<errorPosition; i++){
+			std::cout << input[i];
+		}
+		std::cout << ometa::red << "^" << ometa::yellow;
+		for (ptrdiff_t i = errorPosition; i < input.size() && input[i] != '\n' && input[i] != '\r'; i++){
+			std::cout << input[i];
+		}
+		std::cout << ometa::reset << "\n";
+		return EXIT_FAILURE;
+	}
+}

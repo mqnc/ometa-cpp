@@ -30,6 +30,8 @@ Next steps would be to rewrite all the examples using all the new features (main
 * error log todo: update/playground.ometa:1:6: error: expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier or expected _ or expected identifier
 :=b:^0; <- should have started with a:=
 * extra persistent value type in context unnecessary, can just not list it in BACKTRACKING macro
+* just shot my foot very hard because I didn't declare the context type in a recursion declaration. It then assumes DefaultContext and if the context I actually pass in is derived from that (as I intend to be convention), we silently slice
+* standardized error output formatting
 
 ```
 binding := abc:t0 ("+" abc)*:ts;
